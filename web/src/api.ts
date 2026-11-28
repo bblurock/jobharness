@@ -29,6 +29,7 @@ export type StageEvent = { id: number; from_stage: string | null; to_stage: stri
 export type Card = Application & {
   title: string; company: string; role_family: string; track: string; posting_status: string
   location_city: string | null; languages_required: string[]; last_moved_at: string
+  tailored: string | null   // 'version:status' of the latest tailored CV
 }
 export type ContextPack = {
   posting: Posting
@@ -53,6 +54,20 @@ export type RunEvent = {
   id: number; seq: number; ts: string; type: string; payload: unknown; model: string | null
   tokens_in: number | null; tokens_out: number | null; cache_read: number | null; cost_usd: number | null
   latency_ms: number | null
+}
+
+export type TailorLine = {
+  id: string; mode: 'keep' | 'trim' | 'rewrite' | 'merge'; text: string
+  verdict: 'supported' | 'stretch' | 'unsupported' | 'unjudged'; reason: string
+  sources: { id: string; text: string }[]
+}
+export type TailorMeta = {
+  track: string; lines: TailorLine[]; dropped: { id: string; text: string }[]; blockers: string[]
+  pages: number | null; max_pages: number | null; spec: { rationale?: string }; master_artifact_id: number
+}
+export type Tailoring = {
+  cv_source: (Artifact & { meta: TailorMeta }) | null; cv_pdf: Artifact | null
+  versions?: { id: number; version: number; status: string; run_id: number | null; created_at: string }[]
 }
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
@@ -94,6 +109,10 @@ export const api = {
     return r.json() as Promise<Artifact>
   },
   setArtifactStatus: (id: number, status: string) => post<Artifact>(`/api/artifacts/${id}/status`, { status }),
+  tailoring: (postingId: number) => req<Tailoring>(`/api/postings/${postingId}/tailoring`),
+  // Approval of a tailored CV is the owner's checkpoint: same X-JH-Human marker as a stage change.
+  approveCv: (id: number, ok_stretch: string[]) =>
+    post<{ cv_source: number; cv_pdf: number; decision: number }>(`/api/artifacts/${id}/approve`, { ok_stretch }, { 'X-JH-Human': '1' }),
   runs: () => req<Run[]>('/api/runs'),
   run: (id: number) => req<{ run: Run; events: RunEvent[]; children: Run[] }>(`/api/runs/${id}`),
   telemetry: () => req<Record<string, any>>('/api/telemetry'),

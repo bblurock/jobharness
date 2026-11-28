@@ -32,6 +32,8 @@ runcmd = typer.Typer(no_args_is_help=True, help="Agent runs.")
 model = typer.Typer(no_args_is_help=True, help="Model roles and prices.")
 app.add_typer(runcmd, name="run")
 app.add_typer(model, name="model")
+cvcmd = typer.Typer(no_args_is_help=True, help="Tailored CVs: inventory, check, approve.")
+app.add_typer(cvcmd, name="cv")
 
 from jobharness.config import owner
 
@@ -191,11 +193,58 @@ def run_research(posting_id: int, max_cost: float = 1.5):
     _out(out.__dict__)
 
 
+@runcmd.command("tailor")
+def run_tailor(posting_id: int, track: str = "fde", max_cost: float = 2.0):
+    """Draft a CV tailored to a role from one track. Every line is fact-checked; you approve."""
+    from jobharness.agents import tailor
+    from jobharness.harness.loop import Budget
+    out, result = tailor.run(_conn(), posting_id, track=track,
+                             budget=Budget(max_steps=10, max_tokens=300_000, max_cost_usd=max_cost))
+    _out({**out.__dict__, "result": result})
+
+
 @runcmd.command("resume")
 def run_resume(run_id: int):
-    """Resume a paused or failed research run from its checkpoint."""
+    """Resume a paused or failed run from its checkpoint."""
+    conn = _conn()
+    row = conn.execute("SELECT agent FROM runs WHERE id=?", (run_id,)).fetchone()
+    if row is None:
+        raise typer.BadParameter(f"no run {run_id}")
+    if row["agent"] == "tailor_cv":
+        from jobharness.agents import tailor
+        out, result = tailor.resume(conn, run_id)
+        _out({**out.__dict__, "result": result})
+        return
     from jobharness.agents import research
-    _out(research.resume(_conn(), run_id).__dict__)
+    _out(research.resume(conn, run_id).__dict__)
+
+
+@cvcmd.command("inventory")
+def cv_inventory(track: str = "fde"):
+    """Show the claim inventory the tailoring agent sees."""
+    from jobharness.agents import tailor
+    inv, _ = tailor.load_inventory()
+    typer.echo(inv.render_for_model(track))
+
+
+@cvcmd.command("check")
+def cv_check(spec_path: Path):
+    """Run the deterministic fabrication check on a spec JSON file."""
+    from jobharness.agents import tailor
+    from jobharness.cv import factcheck
+    from jobharness.cv.spec import TailorSpec
+    inv, _ = tailor.load_inventory()
+    probs = factcheck.check(TailorSpec.model_validate_json(spec_path.read_text()), inv)
+    typer.echo(factcheck.summarize(probs))
+    raise typer.Exit(1 if probs else 0)
+
+
+@cvcmd.command("approve")
+def cv_approve(artifact_id: int, ok_stretch: str = typer.Option("", help="comma-separated line IDs you accept")):
+    """Approve a tailored CV (its .tex artifact) after reading its check report."""
+    from jobharness.cv.approve import approve
+    ids = [x.strip() for x in ok_stretch.split(",") if x.strip()]
+    _out(approve(_conn(), artifact_id, actor=ME, ok_stretch=ids))
 
 
 @model.command("list")

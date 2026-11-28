@@ -1,0 +1,58 @@
+% Demo master CV for a FICTIONAL candidate (Alex Demo). Safe to publish.
+% Same structure as a real master: tracks via \cvtrack, entries, itemize bullets, skills.
+\documentclass[10.5pt]{article}
+\usepackage[a4paper,top=16mm,bottom=16mm,left=50mm,right=15mm]{geometry}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newlength{\datecol}\setlength{\datecol}{35mm}
+\newcommand{\cvsection}[1]{\vspace{7pt}\par\noindent\llap{\makebox[\datecol][l]{\small\MakeUppercase{#1}}}\ignorespaces}
+\newcommand{\entry}[3]{\par\needspace{5\baselineskip}\vspace{7pt}\noindent\llap{\makebox[\datecol][l]{#1}}{\large #2}\hfill{\small #3}\par\vspace{2pt}\ignorespaces}
+\newcommand{\sub}[1]{\par\vspace{1pt}{\itshape #1}\par}
+\providecommand{\cvtrack}{fde}
+\newcommand{\track}[2]{\ifnum\strcmp{\cvtrack}{#1}=0 #2\fi}
+
+\begin{document}
+\noindent\begin{minipage}{\textwidth}
+\centering
+{\LARGE Alex Demo}\\[3pt]
+\track{fde}{{\large Engineer \,·\, agents for customers}}%
+\track{harness}{{\large Engineer \,·\, agent harnesses and evals}}\\[5pt]
+{\small Singapore \,·\, alex@example.com}
+\end{minipage}
+
+\cvsection{Profile}
+\track{fde}{Engineer with 8 years of experience who builds AI agents with customers. Ran discovery with 12 companies at Lumenwise.}%
+\track{harness}{Engineer who builds agent harnesses: tool policy, evals and cost control, for 8 years.}
+
+\cvsection{Experience}
+\entry{2023 -- Present}{Founding Engineer, Lumenwise}{Singapore}
+\sub{Second engineer at a seed-stage startup.}
+\begin{itemize}
+  \item Shipped a support agent on Temporal that answers 40\% of tickets without a human.
+  \item Ran discovery calls with 12 companies and onboarded pilot customers myself.
+  \item Built an eval suite with 30 test cases that runs on every prompt change.
+\end{itemize}
+
+\entry{2018 -- 2023}{Software Engineer, Orbit Pay}{Singapore}
+\begin{itemize}
+  \item Led a payments migration for 3 markets with the compliance team.
+  \item Owned the on-call rotation for the ledger service.
+\end{itemize}
+
+\cvsection{Projects}
+\entry{}{Tidy}{github.com/example/tidy}
+A command-line tool that cleans tracking parameters from links.
+
+\entry{}{Notchy}{in development}
+A menu-bar monitor for coding agents.
+
+\cvsection{Skills}
+\begin{itemize}
+  \item \textit{AI:} Temporal, MCP, promptfoo.
+  \item \textit{Engineering:} Python, TypeScript, PostgreSQL.
+\end{itemize}
+
+\end{document}

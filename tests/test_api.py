@@ -53,7 +53,7 @@ def test_demo_workspace_seeds(tmp_path, monkeypatch):
     shutil.copytree(Path(__file__).parents[1] / "demo", ws)
     monkeypatch.setenv("JOBHARNESS_HOME", str(ws))
     repo.init()
-    assert seed.run() == {"jd_new": 3, "jd_seen": 0, "shortlisted": 2, "cv_artifacts": 0}
+    assert seed.run() == {"jd_new": 3, "jd_seen": 0, "shortlisted": 2, "cv_artifacts": 1}
     assert seed.run()["jd_seen"] == 3          # idempotent
     c = repo.connect()
     tracks = dict(c.execute("SELECT title, track FROM postings").fetchall())

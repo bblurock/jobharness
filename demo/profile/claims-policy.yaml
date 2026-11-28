@@ -1,0 +1,8 @@
+# Hard rules for the demo candidate. A line matching a pattern is refused.
+rules:
+  - id: no_ci_gate
+    pattern: "(gat(e|ed|ing) (merges|releases)|required check)"
+    reason: The eval suite never gated merges.
+  - id: no_team_size
+    pattern: "\\bteam of \\d+"
+    reason: No team-size numbers are on record.

@@ -8,3 +8,7 @@ shortlist:
   - file: harbor_002.txt
     why: Demo shortlist entry — Mandarin required, regional travel.
     next_action: Research the company
+cv_master:
+  - {path: cv/master.tex, note: fictional demo master}
+profile_facts: profile/cv-facts.md
+claims_policy: profile/claims-policy.yaml

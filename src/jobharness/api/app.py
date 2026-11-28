@@ -17,6 +17,8 @@ from pydantic import BaseModel
 
 from jobharness import decisions as dec
 from jobharness.config import owner
+from jobharness.cv.approve import ApprovalError
+from jobharness.cv.approve import approve as cv_approve
 from jobharness.db import repo
 from jobharness.harness import context as ctx
 from jobharness.lifecycle import postings as pst
@@ -38,7 +40,7 @@ def db():
 def _guard(fn, *a, **kw):
     try:
         return fn(*a, **kw)
-    except (stg.StageError, art.ArtifactError, dec.DecisionError, ValueError, sqlite3.IntegrityError) as e:
+    except (stg.StageError, art.ArtifactError, dec.DecisionError, ApprovalError, ValueError, sqlite3.IntegrityError) as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
 
@@ -62,7 +64,9 @@ def board(conn=Depends(db)):
     rows = repo.rows(conn.execute(
         """SELECT a.*, p.title, p.role_family, p.track, p.status AS posting_status, p.location_city,
                   p.languages_required_json, c.name AS company,
-                  (SELECT MAX(at) FROM application_events e WHERE e.application_id=a.id) AS last_moved_at
+                  (SELECT MAX(at) FROM application_events e WHERE e.application_id=a.id) AS last_moved_at,
+                  (SELECT version || ':' || status FROM artifacts t WHERE t.lineage_key='cv:tailored:' || p.id
+                     ORDER BY version DESC LIMIT 1) AS tailored
            FROM applications a JOIN postings p ON p.id=a.posting_id JOIN companies c ON c.id=p.company_id
            ORDER BY COALESCE(a.next_action_due, '9999'), a.id"""))
     return {"stages": stg.STAGES, "cards": rows}
@@ -131,6 +135,33 @@ class StatusIn(BaseModel):
 @app.post("/api/artifacts/{artifact_id}/status")
 def artifact_status(artifact_id: int, body: StatusIn, conn=Depends(db)):
     return _guard(art.set_status, conn, artifact_id, body.status)
+
+
+@app.get("/api/postings/{posting_id}/tailoring")
+def tailoring(posting_id: int, conn=Depends(db)):
+    """The latest tailored CV for a role, with its line-by-line check report."""
+    row = conn.execute("SELECT id FROM artifacts WHERE lineage_key=? ORDER BY version DESC LIMIT 1",
+                       (f"cv:tailored:{posting_id}",)).fetchone()
+    if row is None:
+        return {"cv_source": None}
+    src = art.get(conn, row[0])
+    pdf = conn.execute("SELECT id FROM artifacts WHERE parent_id=? AND kind='cv_pdf' ORDER BY version DESC LIMIT 1",
+                       (src["id"],)).fetchone()
+    versions = repo.rows(conn.execute(
+        "SELECT id, version, status, run_id, created_at FROM artifacts WHERE lineage_key=? ORDER BY version",
+        (f"cv:tailored:{posting_id}",)))
+    return {"cv_source": src, "cv_pdf": art.get(conn, pdf[0]) if pdf else None, "versions": versions}
+
+
+class ApproveIn(BaseModel):
+    ok_stretch: list[str] = []
+
+
+@app.post("/api/artifacts/{artifact_id}/approve")
+def approve_cv(artifact_id: int, body: ApproveIn, x_jh_human: str | None = Header(None), conn=Depends(db)):
+    if x_jh_human != "1":
+        raise HTTPException(status_code=403, detail="approval must come from a human action in the dashboard")
+    return _guard(cv_approve, conn, artifact_id, actor=ME, ok_stretch=body.ok_stretch)
 
 
 class AppIn(BaseModel):

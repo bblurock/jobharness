@@ -13,6 +13,23 @@ def owner() -> str:
     return os.environ.get("JOBHARNESS_OWNER", "owner")
 
 
+def cv_paths() -> dict:
+    """Where the CV inputs live, from JOBHARNESS_HOME/profile/seed.yaml:
+    master = the last `cv_master` entry, facts = `profile_facts`,
+    policy = `claims_policy` (default profile/claims-policy.yaml)."""
+    import yaml
+
+    base = repo.home()
+    seed = base / "profile" / "seed.yaml"
+    cfg = (yaml.safe_load(seed.read_text()) or {}) if seed.exists() else {}
+    masters = cfg.get("cv_master") or []
+    if not masters:
+        raise FileNotFoundError(f"no cv_master in {seed}; the tailoring agent needs a master CV")
+    return {"master": base / masters[-1]["path"],
+            "facts": base / cfg["profile_facts"] if cfg.get("profile_facts") else None,
+            "policy": base / cfg.get("claims_policy", "profile/claims-policy.yaml")}
+
+
 def candidate_context() -> str:
     """Short candidate facts agents may use (e.g. work authorisation), from
     JOBHARNESS_HOME/profile/candidate.md. Empty if the file doesn't exist."""

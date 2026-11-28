@@ -34,6 +34,7 @@ export default function Board() {
                     {c.posting_status !== 'open' && <Chip tone="warn">posting {c.posting_status}</Chip>}
                     {c.cv_artifact_id ? <Chip tone="ok">CV attached</Chip> : null}
                   </div>
+                  {c.tailored && (() => { const [v, st] = c.tailored.split(':'); return <div className="small muted">tailored CV v{v} · {st === 'draft' ? 'awaiting your approval' : st}</div> })()}
                   {c.next_action && <div className="na">→ {c.next_action}{c.next_action_due ? ` · due ${fmt(c.next_action_due, false)}` : ''}</div>}
                 </Link>
               ))}

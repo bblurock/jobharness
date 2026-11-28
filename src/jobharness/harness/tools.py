@@ -35,6 +35,7 @@ class ToolContext:
     posting_id: int | None
     human_present: bool = False
     created: list[int] = field(default_factory=list)   # artifact ids written by this run
+    state: dict = field(default_factory=dict)          # per-run scratch for an agent's tools (never persisted)
 
 
 @dataclass

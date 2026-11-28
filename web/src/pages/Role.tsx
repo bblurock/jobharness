@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Artifact, type ContextPack } from '../api'
 import { Chip, ErrorBox, Stage, Status, fmt, lineDiff } from '../ui'
+import TailoringPanel from './Tailoring'
 
 export default function Role() {
   const id = Number(useParams().id)
@@ -27,6 +28,7 @@ export default function Role() {
       <div className="grid2">
         <div className="stack">
           <JDPanel pack={pack} />
+          <TailoringPanel postingId={p.id} />
           <GapPanel pack={pack} />
         </div>
         <div className="stack">

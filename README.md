@@ -51,6 +51,7 @@ Your own data lives outside the repo, in `JOBHARNESS_HOME` (default `~/.jobharne
 
 ```bash
 uv run jh run research <posting_id>     # company brief, saved as a draft file on the role
+uv run jh run tailor <posting_id> --track fde   # draft a CV tailored to the role (see below)
 uv run jh run resume <run_id>           # continue a paused or failed run from its checkpoint
 uv run jh model list
 uv run jh model set researcher openrouter <model>   # or anthropic / openai
@@ -59,6 +60,33 @@ uv run jh model price <model> <in> <out> [cache_read] # USD per 1M tokens, for m
 
 Set `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `OPENROUTER_API_KEY` for the providers you use. All roles
 default to `claude-opus-5-5`. Cost is shown as *unknown*, never zero, for a model without a price.
+
+## Tailoring a CV without inventing anything
+
+The tailoring agent never writes LaTeX. It reads the role and a **claim inventory** (every line of your
+master CV and every bullet of your facts file, each with an ID) and sends a JSON spec in which every line
+cites the claims it is based on, with a mode: `keep` (verbatim), `trim` (delete words only), `rewrite` or
+`merge`.
+
+1. **Deterministic check, inside the run.** Cited IDs must exist; `keep` must be verbatim and `trim` may
+   only delete; every number and every name or tool in a written line must appear in its cited sources;
+   bullets may cite only their own entry; lines matching your `claims-policy.yaml` rules are refused. The
+   agent can call `check_tailoring` to fix problems; `save_tailoring` refuses anything that fails.
+2. **Judge model, after the run.** Every non-verbatim line is judged against its sources:
+   *supported*, *stretch* (a fair inference you must tick yourself) or *unsupported* (blocks approval).
+3. **Code renders and compiles.** Model text is escaped, so no macro reaches the file; dates, titles and
+   layout come from the master. The PDF may not be longer than the track's master.
+4. **You approve** in the dashboard (Role page → Tailored CV) or with `jh cv approve <id> --ok-stretch ...`.
+   A tailored CV can't be approved any other way.
+
+```bash
+uv run jh cv inventory --track fde     # what the agent sees
+uv run jh cv check spec.json           # run the deterministic check on a spec yourself
+uv run jh cv approve <artifact_id> --ok-stretch "profile,acme#2"
+```
+
+Inputs come from `profile/seed.yaml`: the last `cv_master` entry, `profile_facts`, and `claims_policy`.
+See `demo/` for a fictional example of all three.
 
 ## CLI for the lifecycle
 
@@ -81,7 +109,7 @@ uv run pytest
 ## Roadmap
 
 Ingest from ATS boards and MyCareersFuture with dedup and closure detection; a screening agent that
-writes a gap list with evidence; a tailoring agent that derives CV versions and checks every bullet
-against a facts file; evals for the screener against human labels.
+writes a gap list with evidence; cover letters through the same checked flow as CVs; evals for the
+screener against human labels.
 
 MIT licensed.

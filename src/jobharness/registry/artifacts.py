@@ -115,9 +115,13 @@ def get(conn, artifact_id: int) -> dict:
     return r
 
 
-def set_status(conn, artifact_id: int, status: str) -> dict:
+def set_status(conn, artifact_id: int, status: str, *, gate: str | None = None) -> dict:
     if status == "submitted":
         raise ArtifactError("use lock_submitted(); submission happens through the application stage gate")
+    if status == "approved" and gate != "cv.approve":
+        lk = conn.execute("SELECT lineage_key FROM artifacts WHERE id=?", (artifact_id,)).fetchone()
+        if lk and (lk[0] or "").startswith("cv:tailored:"):
+            raise ArtifactError("a tailored CV is approved through its fabrication check: `jh cv approve`")
     try:
         conn.execute("UPDATE artifacts SET status=? WHERE id=?", (status, artifact_id))
     except sqlite3.IntegrityError as e:
