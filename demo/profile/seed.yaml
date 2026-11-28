@@ -1,0 +1,10 @@
+# Demo workspace: fictional companies and roles, safe to publish.
+jd_dir: jd
+company_names: {lumen: Lumen Labs, harbor: Harbor AI, kite: Kite Systems}
+shortlist:
+  - file: lumen_001.txt
+    why: Demo shortlist entry — strong match on agents and customer work.
+    next_action: Tailor CV from FDE track
+  - file: harbor_002.txt
+    why: Demo shortlist entry — Mandarin required, regional travel.
+    next_action: Research the company

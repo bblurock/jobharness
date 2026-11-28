@@ -1,0 +1,2 @@
+- Demo candidate based in Singapore; Singapore PR.
+- Languages: English, Mandarin.

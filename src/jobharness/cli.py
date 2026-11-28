@@ -1,0 +1,226 @@
+"""`jh` — command line for the harness. Every command here acts as the owner (a human actor)."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import typer
+from dotenv import load_dotenv
+
+# .env next to the repo (git-ignored), then the current directory; real env vars win.
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+load_dotenv()
+
+from jobharness import decisions as dec
+from jobharness.db import repo
+from jobharness.harness import context as ctx
+from jobharness.lifecycle import postings as pst
+from jobharness.lifecycle import stages as stg
+from jobharness.registry import artifacts as art
+from jobharness.sources import importer
+
+app = typer.Typer(no_args_is_help=True, help="Job-search agent harness.")
+posting = typer.Typer(no_args_is_help=True, help="Postings (roles).")
+artifact = typer.Typer(no_args_is_help=True, help="File registry.")
+application = typer.Typer(no_args_is_help=True, help="Application lifecycle.")
+app.add_typer(posting, name="posting")
+app.add_typer(artifact, name="artifact")
+app.add_typer(application, name="app")
+runcmd = typer.Typer(no_args_is_help=True, help="Agent runs.")
+model = typer.Typer(no_args_is_help=True, help="Model roles and prices.")
+app.add_typer(runcmd, name="run")
+app.add_typer(model, name="model")
+
+from jobharness.config import owner
+
+ME = owner()
+
+
+def _out(obj) -> None:
+    typer.echo(json.dumps(obj, indent=2, default=str, ensure_ascii=False))
+
+
+def _conn():
+    return repo.connect()
+
+
+@app.command()
+def init():
+    """Create data/jobs.db and data/blobs under JOBHARNESS_HOME."""
+    path = repo.init()
+    from jobharness.harness import models
+    models.ensure_defaults(repo.connect())
+    typer.echo(f"initialised {path}")
+
+
+@app.command()
+def seed():
+    """Import the research JD corpus, shortlist, CV lineage, preferences and profile facts."""
+    from jobharness import seed as s
+    _out(s.run())
+
+
+@app.command()
+def serve(port: int = 8787, reload: bool = False):
+    """Run the API (the dashboard dev server proxies to it)."""
+    import uvicorn
+    uvicorn.run("jobharness.api.app:app", host="127.0.0.1", port=port, reload=reload)
+
+
+# ---------- postings ----------
+@posting.command("add")
+def posting_add(company: str, title: str, url: str | None = None, location: str | None = None,
+                jd_file: Path | None = typer.Option(None, help="JD text file; '-' reads stdin")):
+    """Add a posting by hand (JD from a file or stdin)."""
+    jd = sys.stdin.read() if str(jd_file) == "-" else (jd_file.read_text() if jd_file else None)
+    ats = importer.ats_from_url(url)
+    city = "Singapore" if location and "singapore" in location.lower() else location
+    key = pst.canonical_key(company=company, title=title, city=city, **(ats or {}))
+    r = pst.upsert(_conn(), company=company, title=title, jd_text=jd, source="manual", url=url, canonical=key,
+                   languages=importer.languages(title, jd or ""), role_family=importer.role_family(title),
+                   location_city=city, country="SG" if city == "Singapore" else None, apply_url=url,
+                   track=importer.track_for("SG" if city == "Singapore" else None,
+                                            "remote" if location and "remote" in location.lower() else None))
+    _out({"event": r["event"], "posting_id": r["posting"]["id"]})
+
+
+@posting.command("import")
+def posting_import(path: Path, source: str = typer.Option(..., help="e.g. linkedin")):
+    """Import a JSON list of postings (e.g. written by the LinkedIn skill)."""
+    res = importer.import_json(_conn(), path, source=source)
+    _out({"new": sum(r["event"] == "new" for r in res), "updated": sum(r["event"] == "updated" for r in res),
+          "seen": sum(r["event"] == "seen" for r in res)})
+
+
+@posting.command("list")
+def posting_list(status: str | None = None):
+    for p in pst.list_(_conn(), status=status):
+        typer.echo(f"{p['id']:>4}  {p['status']:<7} {p.get('stage') or '-':<12} {p['company']:<12} {p['title']}")
+
+
+@app.command()
+def context(posting_id: int, model_view: bool = typer.Option(False, "--model", help="show the prompt form")):
+    """Show the role context pack (what the dashboard and agents see)."""
+    pack = ctx.build(_conn(), posting_id)
+    if model_view:
+        typer.echo(ctx.render_for_model(pack))
+    else:
+        pack["jd"]["latest_text"] = (pack["jd"]["latest_text"] or "")[:400] + "…"
+        _out(pack)
+
+
+# ---------- artifacts ----------
+@artifact.command("add")
+def artifact_add(path: Path, kind: str, lineage: str | None = None, posting_id: int | None = None,
+                 track: str | None = None, parent: int | None = None, note: str | None = None):
+    """Register a file; with an existing --lineage it becomes the next version."""
+    a = art.add_file(_conn(), path, kind=kind, lineage_key=lineage, posting_id=posting_id, track=track,
+                     parent_id=parent, created_by=ME, meta={"note": note} if note else None)
+    _out({k: a[k] for k in ("id", "kind", "lineage_key", "version", "parent_id", "sha256", "status")})
+
+
+@artifact.command("list")
+def artifact_list(kind: str | None = None, posting_id: int | None = None, latest: bool = True):
+    for a in art.list_(_conn(), kind=kind, posting_id=posting_id, latest_only=latest):
+        typer.echo(f"{a['id']:>4}  {a['kind']:<14} v{a['version']:<3} {a['status']:<10} {a['lineage_key']:<28} "
+                   f"{a['title']}")
+
+
+@artifact.command("show")
+def artifact_show(artifact_id: int):
+    c = _conn()
+    a = art.get(c, artifact_id)
+    _out({"artifact": a, "lineage": [(x["id"], x["lineage_key"], x["version"]) for x in art.lineage(c, artifact_id)],
+          "versions": [(x["id"], x["version"], x["status"]) for x in art.versions(c, a["lineage_key"])]})
+
+
+@artifact.command("status")
+def artifact_status(artifact_id: int, status: str):
+    _out(art.set_status(_conn(), artifact_id, status))
+
+
+# ---------- applications ----------
+@application.command("create")
+def app_create(posting_id: int, note: str | None = None):
+    _out(stg.create(_conn(), posting_id, actor=ME, note=note))
+
+
+@application.command("attach")
+def app_attach(application_id: int, cv: int | None = None, cover_letter: int | None = None):
+    _out(stg.attach(_conn(), application_id, cv_artifact_id=cv, cover_letter_artifact_id=cover_letter))
+
+
+@application.command("stage")
+def app_stage(application_id: int, to: str, note: str | None = None, channel: str | None = None):
+    """Move an application. `applied` needs an attached CV PDF and freezes it."""
+    try:
+        _out(stg.move(_conn(), application_id, to, actor=ME, note=note, channel=channel))
+    except stg.StageError as e:
+        typer.secho(str(e), fg="red")
+        raise typer.Exit(1) from e
+
+
+@application.command("next")
+def app_next(application_id: int, action: str, due: str | None = None):
+    _out(stg.set_next_action(_conn(), application_id, action, due))
+
+
+# ---------- decisions ----------
+@app.command()
+def decide(subject_type: str, subject_id: int, decision: str, why: str | None = None):
+    """Record a decision, e.g. `jh decide posting 12 skip --why "needs post-training"`."""
+    _out(dec.record(_conn(), subject_type=subject_type, subject_id=subject_id, decision=decision,
+                    rationale=why, decided_by=ME))
+
+
+@app.command()
+def confirm(decision_id: int, reject: bool = False, why: str | None = None):
+    """Confirm (or --reject) an agent's proposed decision."""
+    _out(dec.resolve(_conn(), decision_id, accept=not reject, decided_by=ME, rationale=why))
+
+
+# ---------- agents ----------
+@runcmd.command("research")
+def run_research(posting_id: int, max_cost: float = 1.5):
+    """Research the company behind a role and save a brief (draft artifact)."""
+    from jobharness.agents import research
+    from jobharness.harness.loop import Budget
+    out = research.run(_conn(), posting_id, budget=Budget(max_steps=12, max_tokens=250_000, max_cost_usd=max_cost))
+    _out(out.__dict__)
+
+
+@runcmd.command("resume")
+def run_resume(run_id: int):
+    """Resume a paused or failed research run from its checkpoint."""
+    from jobharness.agents import research
+    _out(research.resume(_conn(), run_id).__dict__)
+
+
+@model.command("list")
+def model_list():
+    from jobharness.harness import models
+    c = _conn()
+    models.ensure_defaults(c)
+    for r in c.execute("SELECT * FROM model_roles ORDER BY role"):
+        typer.echo(f"{r['role']:<12} {r['provider']:<11} {r['model']}")
+
+
+@model.command("set")
+def model_set(role: str, provider: str, model_id: str):
+    """e.g. `jh model set screener openrouter qwen/qwen3-coder`"""
+    from jobharness.harness import models
+    _out(models.set_role(_conn(), role, provider, model_id))
+
+
+@model.command("price")
+def model_price(model_id: str, input_per_m: float, output_per_m: float, cache_read_per_m: float | None = None):
+    """Set USD-per-1M-token prices for a model the harness has no list price for."""
+    from jobharness.harness import models
+    models.set_price(_conn(), model_id, input_per_m, output_per_m, cache_read_per_m)
+    typer.echo("saved")
+
+
+if __name__ == "__main__":
+    app()

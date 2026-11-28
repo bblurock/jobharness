@@ -1,0 +1,19 @@
+# Private data never enters this repo
+data/
+/profile/
+/cv/
+/research/
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+# tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+web/node_modules/
+web/dist/
+.DS_Store

@@ -1,0 +1,8 @@
+TITLE: Senior Software Engineer, Agent Runtime
+LOC: Remote (US)
+URL: https://example.com/careers/kite/agent-runtime
+DATE: 2026-11-15
+
+Kite Systems (fictional) runs a durable execution engine for agents.
+
+Build the harness: tool registry, sandboxing, checkpoints, tracing. Go or Python. Remote within US time zones, with overlap required.

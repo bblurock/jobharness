@@ -1,0 +1,10 @@
+TITLE: Forward Deployed Engineer, Agents
+LOC: Singapore
+URL: https://example.com/careers/lumen/fde-agents
+DATE: 2026-11-01
+
+Lumen Labs (fictional) builds agent infrastructure for enterprises.
+
+You will work directly with customers to design, build and ship agents on our platform.
+Requirements: 5+ years of software engineering; Python or TypeScript; experience shipping LLM features to production; comfortable presenting to customer engineering teams.
+Nice to have: evals, retrieval, distributed systems.
