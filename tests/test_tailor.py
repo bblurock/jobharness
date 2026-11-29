@@ -171,13 +171,13 @@ def test_stretch_needs_owner_ok_and_only_the_gate_approves(conn, role, fake_pdf)
     sid = result["cv_source"]
     with pytest.raises(artifacts.ArtifactError, match="cv approve"):
         artifacts.set_status(conn, sid, "approved")
-    with pytest.raises(ApprovalError, match="agent"):
+    with pytest.raises(ApprovalError, match="agent cannot"):
         approve(conn, sid, actor="agent:1", ok_stretch=["profile"])
     with pytest.raises(ApprovalError, match="stretch"):
         approve(conn, sid, actor="owner")
     got = approve(conn, sid, actor="owner", ok_stretch=["profile"])
     assert artifacts.get(conn, sid)["status"] == "approved"
-    assert artifacts.get(conn, got["cv_pdf"])["status"] == "approved"
+    assert artifacts.get(conn, got["pdf"])["status"] == "approved"
     d = conn.execute("SELECT * FROM decisions WHERE id=?", (got["decision"],)).fetchone()
     assert d["status"] == "final" and "profile" in d["rationale"]
 

@@ -9,7 +9,9 @@ export default function Runs() {
   const runs = useQuery({ queryKey: ['runs'], queryFn: api.runs })
   const t = useQuery({ queryKey: ['telemetry'], queryFn: api.telemetry })
   const nav = useNavigate()
+  const jobs = useQuery({ queryKey: ['jobs'], queryFn: api.jobs, refetchInterval: 5000 })
   const totalCost = (t.data?.by_model ?? []).reduce((s: number, r: any) => s + (r.cost_usd ?? 0), 0)
+  const subEquiv = (runs.data ?? []).filter(r => r.runtime).reduce((s, r) => s + (r.usage_cost ?? 0), 0)
   return (
     <>
       <div className="pagehead"><div>
@@ -19,10 +21,24 @@ export default function Runs() {
       <ErrorBox error={runs.error ?? t.error} />
       <div className="kpis">
         <div className="panel kpi"><div className="v">{runs.data?.length ?? '—'}</div><div className="l">runs</div></div>
-        <div className="panel kpi"><div className="v">{usd(totalCost)}</div><div className="l">model spend</div></div>
+        <div className="panel kpi"><div className="v">{usd(totalCost)}</div><div className="l">API spend</div></div>
+        <div className="panel kpi"><div className="v">≈{usd(subEquiv)}</div><div className="l">on subscriptions (list-price equivalent, not charged)</div></div>
         <div className="panel kpi"><div className="v">{t.data?.tool_denials ?? '—'}</div><div className="l">tool calls blocked by policy</div></div>
         <div className="panel kpi"><div className="v">{t.data?.runs_by_status?.failed ?? 0}</div><div className="l">failed runs</div></div>
       </div>
+      {(jobs.data ?? []).length > 0 && (
+        <section className="panel" style={{ marginBottom: 14 }}>
+          <h2>Queue</h2>
+          <p className="small muted">Run with <code>jh queue run --parallel 2</code> (add <code>--herdr</code> to watch workers in Herdr). At most 4 at once.</p>
+          <table className="small"><thead><tr><th>#</th><th>Job</th><th>Role</th><th>Status</th><th>Run</th><th>Note</th></tr></thead>
+            <tbody>{jobs.data!.map(j => (
+              <tr key={j.id}><td className="muted">{j.id}</td><td>{j.agent}</td><td>{j.company} · {j.title}</td>
+                <td><Status s={j.status === 'done' ? 'completed' : j.status} /></td>
+                <td>{j.run_id ? <a onClick={() => nav(`/runs/${j.run_id}`)}>#{j.run_id}</a> : '—'}</td>
+                <td className="muted">{j.error ?? ''}</td></tr>))}
+            </tbody></table>
+        </section>
+      )}
       <div className="grid2">
         <section className="panel" style={{ padding: 0 }}>
           <table>
@@ -32,7 +48,7 @@ export default function Runs() {
                 <td className="muted">{r.id}</td><td>{r.agent ?? r.kind}</td><td className="small">{r.posting_title ?? '—'}</td>
                 <td><Status s={r.status} /></td><td>{r.n_events}</td>
                 <td className="small">{r.tokens_in.toLocaleString()} / {r.tokens_out.toLocaleString()}</td>
-                <td className="small">{usd(r.cost_usd)}</td><td className="small muted">{fmt(r.started_at)}</td>
+                <td className="small">{r.runtime ? <span title="subscription run: list-price equivalent, not a charge">≈{usd(r.usage_cost)} <span className="muted">{r.runtime === 'claude_code' ? 'Claude Code' : 'Codex'}</span></span> : usd(r.cost_usd)}</td><td className="small muted">{fmt(r.started_at)}</td>
               </tr>))}
             </tbody>
           </table>

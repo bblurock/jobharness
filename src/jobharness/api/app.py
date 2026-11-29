@@ -11,6 +11,7 @@ from __future__ import annotations
 import sqlite3
 from urllib.parse import quote
 
+import httpx
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel
@@ -151,6 +152,63 @@ def tailoring(posting_id: int, conn=Depends(db)):
         "SELECT id, version, status, run_id, created_at FROM artifacts WHERE lineage_key=? ORDER BY version",
         (f"cv:tailored:{posting_id}",)))
     return {"cv_source": src, "cv_pdf": art.get(conn, pdf[0]) if pdf else None, "versions": versions}
+
+
+@app.get("/api/postings/{posting_id}/writing")
+def writing(posting_id: int, conn=Depends(db)):
+    """Your angle, the application form, and the latest cover letter and form answers for a role."""
+    from jobharness.sources import forms
+    from jobharness.writing import sources as wsrc
+
+    def latest(lk):
+        r = conn.execute("SELECT id FROM artifacts WHERE lineage_key=? ORDER BY version DESC LIMIT 1", (lk,)).fetchone()
+        return art.get(conn, r[0]) if r else None
+
+    letter = latest(f"letter:{posting_id}")
+    pdf = None
+    if letter:
+        r = conn.execute("SELECT id FROM artifacts WHERE parent_id=? AND mime='application/pdf' "
+                         "ORDER BY version DESC LIMIT 1", (letter["id"],)).fetchone()
+        pdf = art.get(conn, r[0]) if r else None
+    answers = latest(f"answers:{posting_id}")
+    angle = latest(f"angle:{posting_id}")
+    return {"questions": [{"key": k, "label": q} for k, q in wsrc.INTENT_QUESTIONS],
+            "angle_brief": angle, "angle_brief_text": art.blob_bytes(angle).decode() if angle else None,
+            "intent": wsrc.intent(conn, posting_id), "form": forms.latest(conn, posting_id),
+            "has_brief": latest(f"brief:{posting_id}") is not None,
+            "letter": letter, "letter_pdf": pdf, "answers": answers,
+            "answers_text": art.blob_bytes(answers).decode() if answers else None}
+
+
+@app.get("/api/jobs")
+def jobs(conn=Depends(db)):
+    from jobharness.harness import queue
+    return queue.list_(conn)[:100]
+
+
+class IntentIn(BaseModel):
+    why: str
+    problem: str
+    lead: str
+    avoid: str = ""
+
+
+@app.post("/api/postings/{posting_id}/intent")
+def save_intent(posting_id: int, body: IntentIn, x_jh_human: str | None = Header(None), conn=Depends(db)):
+    """Your own answers for this role. Human-only: they are the voice the writer builds on."""
+    from jobharness.writing import sources as wsrc
+    if x_jh_human != "1":
+        raise HTTPException(status_code=403, detail="your angle must be typed by you in the dashboard")
+    return _guard(wsrc.save_intent, conn, posting_id, body.model_dump(), created_by=ME)
+
+
+@app.post("/api/postings/{posting_id}/form/fetch")
+def fetch_form(posting_id: int, conn=Depends(db)):
+    from jobharness.sources import forms
+    try:
+        return forms.fetch(conn, posting_id)
+    except (forms.FormError, httpx.HTTPError) as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 class ApproveIn(BaseModel):

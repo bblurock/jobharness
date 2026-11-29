@@ -38,17 +38,20 @@ class Run:
     def log(self, type_: str, payload=None, *, model: str | None = None, tokens_in: int | None = None,
             tokens_out: int | None = None, cache_read: int | None = None, cost_usd: float | None = None,
             latency_ms: int | None = None) -> int:
-        self._seq += 1
         body = json.dumps(payload, default=str, ensure_ascii=False) if payload is not None else None
         sha = None
         if body is not None and len(body.encode()) > INLINE_LIMIT:
             sha = _put_blob(body.encode())
             body = json.dumps({"_blob": sha, "preview": body[:500]})
-        self.conn.execute(
+        # seq is taken inside the INSERT: with a CLI runtime, the runtime and our MCP server
+        # (a separate process) both append to the same run.
+        cur = self.conn.execute(
             "INSERT INTO events(run_id, seq, ts, type, payload_json, payload_sha256, model, tokens_in, tokens_out,"
-            " cache_read, cost_usd, latency_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-            (self.id, self._seq, repo.now(), type_, body, sha, model, tokens_in, tokens_out, cache_read, cost_usd,
+            " cache_read, cost_usd, latency_ms) VALUES (?, (SELECT COALESCE(MAX(seq), 0) + 1 FROM events"
+            " WHERE run_id=?),?,?,?,?,?,?,?,?,?,?) RETURNING seq",
+            (self.id, self.id, repo.now(), type_, body, sha, model, tokens_in, tokens_out, cache_read, cost_usd,
              latency_ms))
+        self._seq = cur.fetchone()[0]
         self.conn.commit()
         return self._seq
 
@@ -82,3 +85,29 @@ def _put_blob(data: bytes) -> str:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     return sha
+
+
+def event_payload(ev) -> dict:
+    """An event's payload, reading it back from the blob store when it was too big to inline."""
+    data = json.loads(ev["payload_json"] or "null") or {}
+    if isinstance(data, dict) and "_blob" in data:
+        sha = data["_blob"]
+        data = json.loads((repo.blob_dir() / sha[:2] / sha).read_bytes())
+    return data
+
+
+def accepted_tool_input(conn, run_id: int, tool: str) -> dict | None:
+    """Input of the last call to `tool` in this run that the policy let through (it has a
+    tool_result, not a tool_denied). Agents hand over their final output this way, so the
+    result is rebuilt from the event log, the same record the dashboard shows."""
+    calls, accepted = {}, None
+    for ev in conn.execute("SELECT type, payload_json FROM events WHERE run_id=? AND type IN "
+                           "('tool_call','tool_result') ORDER BY seq", (run_id,)):
+        d = event_payload(ev)
+        if d.get("name") != tool:
+            continue
+        if ev["type"] == "tool_call":
+            calls[d["id"]] = d["input"]
+        elif d["id"] in calls:
+            accepted = calls[d["id"]]
+    return accepted

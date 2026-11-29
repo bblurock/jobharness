@@ -51,7 +51,7 @@ export default function TailoringPanel({ postingId }: { postingId: number }) {
       </table>
       {m.dropped.length > 0 && (
         <details className="small"><summary>{m.dropped.length} master lines left out</summary>
-          <ul>{m.dropped.map(d => <li key={d.id}><code>{d.id}</code> {d.text}</li>)}</ul>
+          <ul className="dropped">{m.dropped.map(d => <li key={d.id}>{d.id.startsWith('project:') ? <>Project: <b>{d.text}</b></> : d.text} <span className="cite" title={d.id}>{d.id}</span></li>)}</ul>
         </details>
       )}
       {src.status === 'draft' && (

@@ -30,6 +30,18 @@ def cv_paths() -> dict:
             "policy": base / cfg.get("claims_policy", "profile/claims-policy.yaml")}
 
 
+def letter_header() -> dict:
+    """Name, contact line and font for cover letters, from seed.yaml `letter_header`."""
+    import yaml
+
+    seed = repo.home() / "profile" / "seed.yaml"
+    cfg = (yaml.safe_load(seed.read_text()) or {}) if seed.exists() else {}
+    h = cfg.get("letter_header") or {}
+    if not h.get("name"):
+        raise FileNotFoundError(f"set letter_header: {{name, contact, font}} in {seed}")
+    return h
+
+
 def candidate_context() -> str:
     """Short candidate facts agents may use (e.g. work authorisation), from
     JOBHARNESS_HOME/profile/candidate.md. Empty if the file doesn't exist."""

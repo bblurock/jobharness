@@ -34,6 +34,14 @@ app.add_typer(runcmd, name="run")
 app.add_typer(model, name="model")
 cvcmd = typer.Typer(no_args_is_help=True, help="Tailored CVs: inventory, check, approve.")
 app.add_typer(cvcmd, name="cv")
+formcmd = typer.Typer(no_args_is_help=True, help="Application forms: which questions a role asks.")
+app.add_typer(formcmd, name="form")
+writecmd = typer.Typer(no_args_is_help=True, help="Cover letters and form answers: your angle, approve.")
+app.add_typer(writecmd, name="write")
+queuecmd = typer.Typer(no_args_is_help=True, help="Work queue: run agent jobs a few at a time.")
+app.add_typer(queuecmd, name="queue")
+jobcmd = typer.Typer(no_args_is_help=True, help="One queued job (used by the queue's workers).")
+app.add_typer(jobcmd, name="job")
 
 from jobharness.config import owner
 
@@ -210,6 +218,13 @@ def run_resume(run_id: int):
     row = conn.execute("SELECT agent FROM runs WHERE id=?", (run_id,)).fetchone()
     if row is None:
         raise typer.BadParameter(f"no run {run_id}")
+    if row["agent"] == "angle_brief":
+        raise typer.BadParameter("angle briefs aren't resumable; run `jh run angle <posting_id>` again")
+    if row["agent"] == "write_application":
+        from jobharness.agents import writer
+        out, result = writer.resume(conn, run_id)
+        _out({**out.__dict__, "result": result})
+        return
     if row["agent"] == "tailor_cv":
         from jobharness.agents import tailor
         out, result = tailor.resume(conn, run_id)
@@ -269,6 +284,104 @@ def model_price(model_id: str, input_per_m: float, output_per_m: float, cache_re
     from jobharness.harness import models
     models.set_price(_conn(), model_id, input_per_m, output_per_m, cache_read_per_m)
     typer.echo("saved")
+
+
+
+
+@runcmd.command("angle")
+def run_angle(posting_id: int, max_cost: float = 2.5):
+    """Brief yourself before writing your angle: what they want, the field in 2026, directions to take."""
+    from jobharness.agents import angle
+    from jobharness.harness.loop import Budget
+    out, result = angle.run(_conn(), posting_id, budget=Budget(max_steps=24, max_tokens=600_000,
+                                                               max_cost_usd=max_cost))
+    _out({**out.__dict__, "result": result})
+
+
+@runcmd.command("write")
+def run_write(posting_id: int, track: str = "fde", max_cost: float = 2.0):
+    """Draft a cover letter and form answers for a role. Needs your angle and a company brief first."""
+    from jobharness.agents import writer
+    from jobharness.harness.loop import Budget
+    out, result = writer.run(_conn(), posting_id, track=track,
+                             budget=Budget(max_steps=10, max_tokens=300_000, max_cost_usd=max_cost))
+    _out({**out.__dict__, "result": result})
+
+
+@formcmd.command("fetch")
+def form_fetch(posting_id: int):
+    """Read the role's application form from Ashby or Greenhouse (read-only)."""
+    from jobharness.sources import forms
+    a = forms.fetch(_conn(), posting_id)
+    _out({"artifact": a["id"], **a["meta"]})
+
+
+@formcmd.command("add")
+def form_add(posting_id: int, file: Path = typer.Option(..., help="text file, one question per line")):
+    """Store pasted form questions when the form can't be fetched."""
+    from jobharness.sources import forms
+    a = forms.store(_conn(), posting_id, forms.from_text(file.read_text()))
+    _out({"artifact": a["id"], **a["meta"]})
+
+
+@formcmd.command("show")
+def form_show(posting_id: int):
+    from jobharness.sources import forms
+    _out(forms.latest(_conn(), posting_id))
+
+
+@writecmd.command("angle")
+def write_angle(posting_id: int, why: str = typer.Option(...), problem: str = typer.Option(...),
+                lead: str = typer.Option(...), avoid: str = ""):
+    """Record your own answers for this role: the voice and reason the writer builds on."""
+    from jobharness.writing import sources
+    a = sources.save_intent(_conn(), posting_id, {"why": why, "problem": problem, "lead": lead, "avoid": avoid},
+                            created_by=ME)
+    _out({"artifact": a["id"], "version": a["version"]})
+
+
+@writecmd.command("approve")
+def write_approve(artifact_id: int, ok_stretch: str = typer.Option("", help="comma-separated line IDs you accept")):
+    """Approve a cover letter (its .tex artifact) or a form-answer set after reading its checks."""
+    from jobharness.cv.approve import approve
+    ids = [x.strip() for x in ok_stretch.split(",") if x.strip()]
+    _out(approve(_conn(), artifact_id, actor=ME, ok_stretch=ids))
+
+
+@queuecmd.command("add")
+def queue_add(agent: str, posting_id: int, track: str = "fde"):
+    """Queue an agent job: research | tailor | write | angle."""
+    from jobharness.harness import queue
+    _out(queue.add(_conn(), agent, posting_id, {"track": track} if agent in ("tailor", "write") else {}))
+
+
+@queuecmd.command("ls")
+def queue_ls(status: str | None = None):
+    from jobharness.harness import queue
+    for j in queue.list_(_conn(), status):
+        typer.echo(f"#{j['id']:<4} {j['status']:<8} {j['agent']:<8} {j['company']} — {j['title']}"
+                   + (f"  run #{j['run_id']}" if j.get("run_id") else "") + (f"  [{j['error']}]" if j.get("error") else ""))
+
+
+@queuecmd.command("run")
+def queue_run(parallel: int = 2, herdr: bool = typer.Option(False, help="run each job in a Herdr terminal")):
+    """Run queued jobs, at most --parallel at once (max 4); backs off on rate limits."""
+    from jobharness.harness import queue
+    done = queue.run_queue(_conn(), parallel=parallel, herdr=herdr, echo=typer.echo)
+    typer.echo(f"{len(done)} job(s) finished")
+
+
+@jobcmd.command("run")
+def job_run(job_id: int):
+    from jobharness.harness import queue
+    _out(queue.run_job(_conn(), job_id))
+
+
+@app.command("mcp-serve")
+def mcp_serve(run: int):
+    """Serve a run's tools over MCP (stdio). Started by a CLI runtime, not by hand."""
+    from jobharness.harness import mcp_server
+    mcp_server.serve(run)
 
 
 if __name__ == "__main__":

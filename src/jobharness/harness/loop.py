@@ -41,6 +41,12 @@ class Outcome:
 
 def run_agent(*, run: Run, adapter: ModelAdapter, registry: Registry, ctx: ToolContext, budget: Budget,
               system: str | None = None, user: str | None = None, resume: bool = False) -> Outcome:
+    if getattr(adapter, "external_loop", False):
+        # A CLI runtime (Claude Code / Codex) runs the conversation; our tools reach it via MCP.
+        if resume:
+            raise ValueError("runs on a CLI runtime can't resume from a checkpoint; re-run instead")
+        assert system is not None and user is not None
+        return adapter.run(run=run, registry=registry, ctx=ctx, budget=budget, system=system, user=user)
     tools = registry.for_agent(ctx.agent)
     specs = [t.spec() for t in tools]
     usage = {"steps": 0, "tokens_in": 0, "tokens_out": 0, "cache_read": 0, "cost_usd": 0.0, "cost_unknown": False}

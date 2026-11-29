@@ -56,4 +56,10 @@ def for_role(conn, role: str, **kw) -> ModelAdapter:
     if provider in ("openai", "openrouter"):
         from jobharness.harness.models.openai_adapter import OpenAICompatAdapter
         return OpenAICompatAdapter(model, provider=provider, prices=_prices(conn))
+    if provider == "claude_code":
+        from jobharness.harness.cli_runtime import ClaudeCodeRuntime
+        return ClaudeCodeRuntime(model)  # type: ignore[return-value]
+    if provider == "codex":
+        from jobharness.harness.cli_runtime import CodexRuntime
+        return CodexRuntime(model)  # type: ignore[return-value]
     raise ValueError(f"provider {provider!r} cannot be built from config (fake is for tests)")

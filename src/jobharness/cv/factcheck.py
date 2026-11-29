@@ -24,6 +24,41 @@ _WORDNUM.update({"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "s
                  "ninety": "90", "hundred": "100", "dozen": "12"})
 COMMON = {"i", "a"}
 
+# Lead-verb strength. A reworded line may not claim a stronger role than its sources.
+_LADDER = [
+    (1, r"contribut\w*|help(?:ed|ing|s)?|support(?:ed|ing|s)?|assist\w*|participat\w*"),
+    (2, r"worked (?:on|with)|collaborat\w*|partnered"),
+    (3, r"built|build(?:s|ing)?|shipp?\w*|implement\w*|develop\w*|design\w*|deliver\w*|creat\w*|wrote|ran|"
+        r"moved|integrat\w*|launch\w*|onboard\w*|evaluat\w*|interview\w*"),
+    (4, r"led|leads|leading|manag\w*|drove|driv(?:e|es|ing)|head(?:ed|ing|s)|direct(?:ed|ing|s)|"
+        r"(?:co-)?founded|(?:co-)?founder|cto|lead (?:developer|engineer|architect)"),
+    (5, r"owned|owns|owning|architect\w*|own(?:ed)? the"),
+]
+_CREDIT = re.compile(r"\bco-(?:built|founded|wrote|created|designed|led|developed)\b|with (?:my|our|the) co-?founder|"
+                     r"\bjoint(?:ly)?\b|team effort|together with", re.IGNORECASE)
+_CREDIT_KEPT = re.compile(r"\bco-|\bwith (?:my|our|the)\b|\bteam\b|\bjoint|\btogether\b|\bwe\b", re.IGNORECASE)
+
+
+def verb_level(s: str) -> int:
+    level = 0
+    for lv, pat in _LADDER:
+        if re.search(rf"(?<![\w-])(?:{pat})(?![\w-])", s, re.IGNORECASE):
+            level = max(level, lv)
+    return level
+
+
+def scope_and_credit(text: str, src: str) -> list[tuple[str, str]]:
+    """(rule, detail) for scope inflation and dropped shared credit."""
+    out = []
+    t, s = verb_level(text), verb_level(src)
+    if t > s and t >= 3:
+        out.append(("scope_inflation", f"the line claims a stronger role (level {t}) than its sources (level {s}); "
+                                       "keep the sources' verb"))
+    if _CREDIT.search(src) and not _CREDIT_KEPT.search(text):
+        out.append(("borrowed_credit", "the source says this was shared work (co-built / with my co-founder); "
+                                       "the line must say so too"))
+    return out
+
 
 def words(s: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", s.lower().replace("’", "'").replace("'s", ""))
@@ -110,6 +145,11 @@ def check_line(line_id: str, line: Line, inv: Inventory) -> list[dict]:
         new_terms = sorted(t for t in terms(text) if t.lower() not in allowed)
         if new_terms:
             bad("new_name", f"names or tools not in the cited sources: {new_terms}")
+        for rule, detail in scope_and_credit(text, src):
+            bad(rule, detail)
+        from jobharness.writing import style
+        for f in style.blocks(style.lint(text)):
+            bad(f"style:{f['rule']}", f["detail"])
 
     if line.mode != "keep":
         kind = line_id if line_id in ("headline", "profile") else "bullet"

@@ -1,0 +1,86 @@
+# Style rules for application writing. Generic and public; owners add their own in
+# JOBHARNESS_HOME/profile/style.yaml (keys: ban_words, ban_phrases, warn_phrases, allow).
+#
+# Sources: Wikipedia "Signs of AI writing" (via the humanizer skill, patterns #3 #7 #8 #9
+# #21 #24), career-ops cv-voice / voice-dna, ai-job-search 03-writing-style and echo traps.
+# Words match whole words, case-insensitive, with simple inflections (-s, -ed, -ing).
+
+ban_words:   # AI vocabulary (humanizer #7, career-ops voice-dna)
+  - delve
+  - tapestry
+  - testament
+  - pivotal
+  - realm
+  - underscore
+  - showcase
+  - foster
+  - bolster
+  - multifaceted
+  - unwavering
+  - meticulous
+  - seamless
+  - synergy
+  - synergies
+  - spearhead
+  - leverage
+  - robust
+  - cutting-edge
+  - game-changer
+  - groundbreaking
+  - transformative
+  - paradigm
+  - holistic
+  - intricate
+  - landscape
+  - ever-evolving
+  - embark
+  - elevate
+  - empower
+  - unlock
+  - harness   # as a verb ("harness AI"); the noun "agent harness" is allowed by the allow list
+  - vibrant
+  - thrilled
+
+ban_phrases:  # clichés (career-ops cv-voice, ai-job-search 03-writing-style, cover.md)
+  - passionate about
+  - i am writing to express
+  - i am writing to apply
+  - hit the ground running
+  - proven track record
+  - perfect fit
+  - ideal candidate
+  - team player
+  - results-driven
+  - data-driven
+  - detail-oriented
+  - north star
+  - wear many hats
+  - think outside the box
+  - go above and beyond
+  - fast-paced environment
+  - dynamic environment
+  - at the intersection of
+  - in today's
+  - deeply rooted
+  - plays a crucial role
+  - a key role
+  - is a testament
+
+warn_phrases:  # sycophancy, generic closings, copula avoidance (humanizer #8 #21 #24)
+  - excited to
+  - would be thrilled
+  - look forward to the opportunity
+  - thank you for your consideration
+  - i believe i would be
+  - serves as
+  - stands as
+  - boasts
+  - i am confident that
+  - eager to
+
+allow:  # exact phrases that contain a banned word but are fine
+  - agent harness
+  - agent harnesses
+  - coding-agent harness
+  - coding-agent harnesses
+  - test harness

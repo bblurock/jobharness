@@ -1,0 +1,4 @@
+# Owner style overrides (demo). Real owners keep theirs private in JOBHARNESS_HOME/profile/style.yaml.
+ban_phrases:
+  - in my humble opinion
+unban: []

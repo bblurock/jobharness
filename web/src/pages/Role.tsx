@@ -3,7 +3,9 @@ import { useParams, Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Artifact, type ContextPack } from '../api'
 import { Chip, ErrorBox, Stage, Status, fmt, lineDiff } from '../ui'
+import Markdown from '../Markdown'
 import TailoringPanel from './Tailoring'
+import WritingPanel from './Writing'
 
 export default function Role() {
   const id = Number(useParams().id)
@@ -29,6 +31,7 @@ export default function Role() {
         <div className="stack">
           <JDPanel pack={pack} />
           <TailoringPanel postingId={p.id} />
+          <WritingPanel postingId={p.id} />
           <GapPanel pack={pack} />
         </div>
         <div className="stack">
@@ -67,10 +70,24 @@ function JDPanel({ pack }: { pack: ContextPack }) {
       {tab === 'jd' && <div className="jd">{pack.jd.latest_text ?? <span className="muted">No JD text stored.</span>}</div>}
       {tab === 'diff' && <JDDiff versions={versions} />}
       {tab === 'brief' && (pack.company_brief.text
-        ? <div className="jd">{pack.company_brief.text}</div>
+        ? <div className="jd md-box"><Markdown text={pack.company_brief.text} /></div>
         : <p className="muted">No brief yet. The <code>research_company</code> agent writes one: <code>jh run research {pack.posting.id}</code></p>)}
-      {tab === 'prompt' && <div className="jd mono">{prompt.data?.text ?? 'Loading…'}</div>}
+      {tab === 'prompt' && <PromptView text={prompt.data?.text} />}
     </section>
+  )
+}
+
+// The exact text the agent receives. Rendered for reading; "raw" shows it byte for byte.
+function PromptView({ text }: { text?: string }) {
+  const [raw, setRaw] = useState(false)
+  if (text == null) return <p className="muted">Loading…</p>
+  return (
+    <>
+      <label className="small muted row" style={{ justifyContent: 'flex-end' }}>
+        <input type="checkbox" checked={raw} onChange={e => setRaw(e.target.checked)} /> show raw text
+      </label>
+      {raw ? <div className="jd mono">{text}</div> : <div className="jd md-box"><Markdown text={text} /></div>}
+    </>
   )
 }
 

@@ -88,6 +88,48 @@ uv run jh cv approve <artifact_id> --ok-stretch "profile,acme#2"
 Inputs come from `profile/seed.yaml`: the last `cv_master` entry, `profile_facts`, and `claims_policy`.
 See `demo/` for a fictional example of all three.
 
+## Cover letters, form answers and your angle
+
+```bash
+uv run jh form fetch <posting_id>        # the role's real application form (Ashby / Greenhouse, read-only)
+uv run jh run angle <posting_id>         # brief: what they want, the field now, directions you could take
+uv run jh write angle <posting_id> --why ... --problem ... --lead ...   # your own words (or the dashboard)
+uv run jh run write <posting_id>         # cover letter + answers for the form's free-text fields
+uv run jh write approve <artifact_id>
+```
+
+The writer cites claim IDs per paragraph. Your own answers (`u:`) may support motivation and plans,
+never past experience. Code blocks machine-sounding text (AI vocabulary, stock phrases, em dashes,
+"not just X but Y", tacked-on "-ing" clauses, 5+ words copied from the posting), stronger verbs than the
+sources, and dropped shared credit. A judge model flags generic or indefensible lines; you approve.
+The angle brief searches your own notes (`knowledge:` in `profile/seed.yaml`) and cites them.
+
+## Running on a Claude Code or Codex subscription
+
+Any agent role can run through the local `claude` or `codex` CLI instead of an API key:
+
+```bash
+uv run jh model set researcher claude_code claude-opus-5-5
+uv run jh model set writer codex default
+```
+
+The CLI runs the conversation; the harness serves its tools over MCP (`harness/mcp_server.py`), so every
+call still goes through the tool registry and the event log. Claude Code is started with all built-in
+tools removed (`--tools ""`), only our MCP server, hooks off, no CLAUDE.md or auto-memory, in an empty
+directory, and without `ANTHROPIC_API_KEY` (so it uses the subscription). Codex can't drop its shell, so it
+runs in its read-only sandbox in an empty directory: a weaker guarantee. Cost on a subscription is shown as
+a list-price equivalent, not spend. CLI runs can't resume from a checkpoint; re-run them.
+
+## Queue
+
+```bash
+uv run jh queue add research 23 && uv run jh queue add angle 23
+uv run jh queue run --parallel 2 [--herdr]     # at most 4; --herdr runs each job in a Herdr terminal
+uv run jh queue ls
+```
+
+Jobs wait for their prerequisites (a company brief, your angle), and rate-limited runs back off and retry.
+
 ## CLI for the lifecycle
 
 ```bash
@@ -109,7 +151,7 @@ uv run pytest
 ## Roadmap
 
 Ingest from ATS boards and MyCareersFuture with dedup and closure detection; a screening agent that
-writes a gap list with evidence; cover letters through the same checked flow as CVs; evals for the
-screener against human labels.
+writes a gap list with evidence (and a cheap rules prefilter before any model runs); outreach and
+follow-up drafts; interview briefs from what was sent; evals for the screener against human labels.
 
 MIT licensed.

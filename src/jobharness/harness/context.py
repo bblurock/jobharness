@@ -40,7 +40,8 @@ def build(conn, posting_id: int, *, include_jd_text: bool = True) -> dict:
 
     return {
         "posting": p,
-        "jd": {"versions": jd_versions, "latest_text": jd_text},
+        "jd": {"versions": jd_versions, "latest_text": jd_text,
+               "guard": sanitize.scan(jd_text) if jd_text else None},
         "company_brief": {"artifact": brief, "text": brief_text},
         "evaluation": ev,
         "gaps": gaps,

@@ -22,6 +22,8 @@ def runs(posting_id: int | None = None, limit: int = 100, conn=Depends(db)):
     q = ("SELECT r.*, p.title AS posting_title, "
          "(SELECT COUNT(*) FROM events e WHERE e.run_id=r.id) AS n_events, "
          "(SELECT COALESCE(SUM(cost_usd),0) FROM events e WHERE e.run_id=r.id) AS cost_usd, "
+         "json_extract(r.usage_json, '$.runtime') AS runtime, "
+         "json_extract(r.usage_json, '$.cost_usd') AS usage_cost, "
          "(SELECT COALESCE(SUM(tokens_in),0) FROM events e WHERE e.run_id=r.id) AS tokens_in, "
          "(SELECT COALESCE(SUM(tokens_out),0) FROM events e WHERE e.run_id=r.id) AS tokens_out "
          "FROM runs r LEFT JOIN postings p ON p.id=r.posting_id")

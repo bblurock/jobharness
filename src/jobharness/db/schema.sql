@@ -87,7 +87,9 @@ CREATE TABLE IF NOT EXISTS preferences (
 CREATE TABLE IF NOT EXISTS artifacts (
   id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL CHECK (kind IN ('jd_snapshot','company_brief','cv_source','cv_pdf',
-                                     'cover_letter','gap_report','profile_facts','note','other')),
+                                     'cover_letter','gap_report','profile_facts','note','other',
+                                     'intent','application_form','form_answers','outreach',
+                                     'interview_brief','angle_brief')),
   posting_id INTEGER REFERENCES postings(id),
   application_id INTEGER REFERENCES applications(id),
   track TEXT,
@@ -266,7 +268,7 @@ CREATE TABLE IF NOT EXISTS tools (
 
 CREATE TABLE IF NOT EXISTS model_roles (
   role TEXT PRIMARY KEY,
-  provider TEXT NOT NULL CHECK (provider IN ('anthropic','openai','openrouter','fake')),
+  provider TEXT NOT NULL CHECK (provider IN ('anthropic','openai','openrouter','fake','claude_code','codex')),
   model TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -310,3 +312,21 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_posting ON artifacts(posting_id);
 CREATE INDEX IF NOT EXISTS idx_artifacts_lineage ON artifacts(lineage_key);
 CREATE INDEX IF NOT EXISTS idx_events_run ON events(run_id, seq);
 CREATE INDEX IF NOT EXISTS idx_decisions_subject ON decisions(subject_type, subject_id);
+
+-- ---------- work queue (M5c) ----------
+-- One row per agent job. The queue runs at most N at once and backs off on rate limits.
+CREATE TABLE IF NOT EXISTS jobs (
+  id INTEGER PRIMARY KEY,
+  agent TEXT NOT NULL,                 -- research | tailor | write | angle
+  posting_id INTEGER NOT NULL REFERENCES postings(id),
+  args_json TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','running','done','failed','skipped')),
+  run_id INTEGER REFERENCES runs(id),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  not_before TEXT,
+  created_at TEXT NOT NULL,
+  started_at TEXT,
+  ended_at TEXT,
+  error TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);

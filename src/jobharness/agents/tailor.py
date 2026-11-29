@@ -10,8 +10,6 @@ from the same record the dashboard shows.
 
 from __future__ import annotations
 
-import json
-
 from jobharness import config
 from jobharness.agents.tailor_tools import AGENT, build_registry
 from jobharness.cv import factcheck, render
@@ -21,7 +19,7 @@ from jobharness.db import repo
 from jobharness.harness import models
 from jobharness.harness.loop import Budget, Outcome, run_agent
 from jobharness.harness.models.base import ModelAdapter
-from jobharness.harness.runs import Run
+from jobharness.harness.runs import Run, accepted_tool_input
 from jobharness.harness.tools import ToolContext
 from jobharness.lifecycle import postings, stages
 from jobharness.registry import artifacts
@@ -101,28 +99,10 @@ def resume(conn, run_id: int, *, adapter: ModelAdapter | None = None, judge_adap
     return out, result
 
 
-def _payload(ev) -> dict:
-    data = json.loads(ev["payload_json"] or "null") or {}
-    if isinstance(data, dict) and "_blob" in data:
-        sha = data["_blob"]
-        data = json.loads((repo.blob_dir() / sha[:2] / sha).read_bytes())
-    return data
-
-
 def accepted_spec(conn, run_id: int) -> TailorSpec | None:
     """The last save_tailoring call in this run that the policy let through."""
-    calls, accepted = {}, None
-    for ev in conn.execute("SELECT type, payload_json FROM events WHERE run_id=? ORDER BY seq", (run_id,)):
-        if ev["type"] not in ("tool_call", "tool_result"):
-            continue
-        d = _payload(ev)
-        if d.get("name") != "save_tailoring":
-            continue
-        if ev["type"] == "tool_call":
-            calls[d["id"]] = d["input"]["spec"]
-        elif d["id"] in calls:
-            accepted = calls[d["id"]]
-    return TailorSpec.model_validate(accepted) if accepted is not None else None
+    got = accepted_tool_input(conn, run_id, "save_tailoring")
+    return TailorSpec.model_validate(got["spec"]) if got is not None else None
 
 
 def _max_pages(conn, inv, track: str, compile_pdf: bool) -> int | None:

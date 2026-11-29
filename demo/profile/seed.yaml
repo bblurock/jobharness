@@ -12,3 +12,4 @@ cv_master:
   - {path: cv/master.tex, note: fictional demo master}
 profile_facts: profile/cv-facts.md
 claims_policy: profile/claims-policy.yaml
+letter_header: {name: Alex Demo, contact: "Singapore · alex@example.com"}

@@ -19,8 +19,7 @@ from pathlib import Path
 
 from jobharness.db import repo
 
-KINDS = {"jd_snapshot", "company_brief", "cv_source", "cv_pdf", "cover_letter",
-         "gap_report", "profile_facts", "note", "other"}
+KINDS = set(repo.ARTIFACT_KINDS)
 
 
 class ArtifactError(ValueError):
@@ -120,8 +119,9 @@ def set_status(conn, artifact_id: int, status: str, *, gate: str | None = None) 
         raise ArtifactError("use lock_submitted(); submission happens through the application stage gate")
     if status == "approved" and gate != "cv.approve":
         lk = conn.execute("SELECT lineage_key FROM artifacts WHERE id=?", (artifact_id,)).fetchone()
-        if lk and (lk[0] or "").startswith("cv:tailored:"):
-            raise ArtifactError("a tailored CV is approved through its fabrication check: `jh cv approve`")
+        if lk and (lk[0] or "").startswith(("cv:tailored:", "letter:", "answers:")):
+            raise ArtifactError("agent-written CVs, letters and answers are approved through their checks: "
+                                "`jh cv approve` / `jh write approve`")
     try:
         conn.execute("UPDATE artifacts SET status=? WHERE id=?", (status, artifact_id))
     except sqlite3.IntegrityError as e:

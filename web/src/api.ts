@@ -48,6 +48,7 @@ export type Run = {
   id: number; kind: string; agent: string | null; posting_id: number | null; posting_title: string | null
   status: string; started_at: string | null; ended_at: string | null; error: string | null
   n_events: number; cost_usd: number; tokens_in: number; tokens_out: number
+  runtime: string | null; usage_cost: number | null
   budget: Record<string, number>; usage: Record<string, number>; checkpoint: Record<string, unknown>
 }
 export type RunEvent = {
@@ -68,6 +69,23 @@ export type TailorMeta = {
 export type Tailoring = {
   cv_source: (Artifact & { meta: TailorMeta }) | null; cv_pdf: Artifact | null
   versions?: { id: number; version: number; status: string; run_id: number | null; created_at: string }[]
+}
+
+export type WriteLine = TailorLine & { flags: string[]; warnings: string[] }
+export type FormField = { id: string; label: string; type: string; required: boolean; kind: 'fact' | 'free_text' | 'cover_letter' }
+export type WritingDoc = Artifact & { meta: { lines: WriteLine[]; blockers: string[]; pages?: number | null; spec: { rationale?: string } } }
+export type Job = {
+  id: number; agent: string; posting_id: number; status: string; run_id: number | null; attempts: number
+  error: string | null; created_at: string; started_at: string | null; ended_at: string | null; title: string; company: string
+}
+export type Writing = {
+  angle_brief: Artifact | null; angle_brief_text: string | null
+  questions: { key: string; label: string }[]
+  intent: Record<string, string> | null
+  form: { source: string; title: string; fields: FormField[] } | null
+  has_brief: boolean
+  letter: WritingDoc | null; letter_pdf: Artifact | null
+  answers: WritingDoc | null; answers_text: string | null
 }
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
@@ -112,7 +130,13 @@ export const api = {
   tailoring: (postingId: number) => req<Tailoring>(`/api/postings/${postingId}/tailoring`),
   // Approval of a tailored CV is the owner's checkpoint: same X-JH-Human marker as a stage change.
   approveCv: (id: number, ok_stretch: string[]) =>
-    post<{ cv_source: number; cv_pdf: number; decision: number }>(`/api/artifacts/${id}/approve`, { ok_stretch }, { 'X-JH-Human': '1' }),
+    post<{ artifact: number; pdf: number | null; decision: number }>(`/api/artifacts/${id}/approve`, { ok_stretch }, { 'X-JH-Human': '1' }),
+  writing: (postingId: number) => req<Writing>(`/api/postings/${postingId}/writing`),
+  // Your angle is your own words: same X-JH-Human marker, so no agent can write it.
+  saveIntent: (postingId: number, body: Record<string, string>) =>
+    post<Artifact>(`/api/postings/${postingId}/intent`, body, { 'X-JH-Human': '1' }),
+  fetchForm: (postingId: number) => post<Artifact>(`/api/postings/${postingId}/form/fetch`, {}),
+  jobs: () => req<Job[]>('/api/jobs'),
   runs: () => req<Run[]>('/api/runs'),
   run: (id: number) => req<{ run: Run; events: RunEvent[]; children: Run[] }>(`/api/runs/${id}`),
   telemetry: () => req<Record<string, any>>('/api/telemetry'),
