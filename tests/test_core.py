@@ -23,6 +23,20 @@ def test_identical_content_is_noop(conn):
     assert a1["id"] == a2["id"]
 
 
+def test_identical_content_refreshes_draft_meta_only(conn):
+    # a re-check that renders the same CV must not leave the old check results on the draft
+    a1 = artifacts.add(conn, kind="cv_source", data=b"cv", title="t", created_by="agent:1", lineage_key="cv:x",
+                       meta={"blockers": ["judge failed"]})
+    a2 = artifacts.add(conn, kind="cv_source", data=b"cv", title="t", created_by="agent:1", lineage_key="cv:x",
+                       meta={"blockers": []})
+    assert a2["id"] == a1["id"] and a2["version"] == 1
+    assert a2["meta"]["blockers"] == []
+    conn.execute("UPDATE artifacts SET status='approved' WHERE id=?", (a1["id"],))
+    a3 = artifacts.add(conn, kind="cv_source", data=b"cv", title="t", created_by="agent:1", lineage_key="cv:x",
+                       meta={"blockers": ["new"]})
+    assert a3["meta"]["blockers"] == []   # approved meta is what the owner approved; it stays
+
+
 def test_lineage_crosses_lineages(conn):
     master = artifacts.add(conn, kind="cv_source", data=b"m", title="m", created_by="seed", lineage_key="cv:fde")
     tailored = artifacts.derive(conn, master["id"], data=b"t", lineage_key="cv:acme", title="t",

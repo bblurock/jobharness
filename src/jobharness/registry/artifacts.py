@@ -60,7 +60,9 @@ def add(conn: sqlite3.Connection, *, kind: str, data: bytes, title: str, created
         source_path: str | None = None, meta: dict | None = None, base: Path | None = None) -> dict:
     """Register a file. With an existing lineage_key this creates the next version and
     marks earlier non-submitted versions superseded. Identical content to the latest
-    version is a no-op that returns the latest row."""
+    version adds no version. If that version is still a draft, its meta is refreshed, so a
+    re-check that renders the same file doesn't leave the old check results on it. An approved
+    or submitted version keeps the meta it was approved with."""
     if kind not in KINDS:
         raise ArtifactError(f"unknown kind {kind!r}")
     sha, rel = _store_blob(data, base)
@@ -69,6 +71,11 @@ def add(conn: sqlite3.Connection, *, kind: str, data: bytes, title: str, created
         "SELECT * FROM artifacts WHERE lineage_key=? ORDER BY version DESC LIMIT 1", (lineage_key,)
     ).fetchone()
     if latest is not None and latest["sha256"] == sha:
+        if meta is not None and latest["status"] == "draft":
+            conn.execute("UPDATE artifacts SET meta_json=?, run_id=COALESCE(?, run_id) WHERE id=?",
+                         (json.dumps(meta), run_id, latest["id"]))
+            conn.commit()
+            return get(conn, latest["id"])
         return repo.row(latest)
     version = 1 if latest is None else latest["version"] + 1
     if latest is not None and parent_id is None:
