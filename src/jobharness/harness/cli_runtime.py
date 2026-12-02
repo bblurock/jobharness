@@ -275,11 +275,13 @@ class ClaudeCodeRuntime(_CliBase):
 
     def _single_shot(self, system: str, user: str) -> Turn:
         with tempfile.TemporaryDirectory(prefix="jh-one-") as d:
-            cmd = [*self._base(Path(d), system), "--tools", "", user]
+            # The prompt goes on stdin: `--tools` takes a variadic list, so a prompt placed after it
+            # would be read as a tool name and claude would get no prompt at all.
+            cmd = [*self._base(Path(d), system), "--tools", ""]
             cmd[cmd.index("stream-json")] = "json"
             cmd.remove("--verbose")
             t0 = time.monotonic()
-            p = subprocess.run(cmd, cwd=d, stdin=subprocess.DEVNULL, capture_output=True, text=True, env=self._env(), timeout=self.timeout_s,
+            p = subprocess.run(cmd, cwd=d, input=user, capture_output=True, text=True, env=self._env(), timeout=self.timeout_s,
                                check=False)
         try:
             d = json.loads(p.stdout)

@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import stat
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -268,3 +269,19 @@ def test_live_claude_single_shot():
     t0 = time.monotonic()
     turn = t.step([])
     assert turn.text.strip().lower().startswith("ok") and time.monotonic() - t0 < 120
+
+
+def test_claude_single_shot_sends_prompt_on_stdin(monkeypatch):
+    """`--tools` is variadic; a prompt placed after it would be swallowed as a tool name."""
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen["cmd"], seen["input"] = cmd, kw.get("input")
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps({"result": "ok", "usage": {}}), stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    t = ClaudeCodeRuntime("claude-haiku-5-5", executable="claude")
+    t.start("system", "judge these lines")
+    assert t.step([]).text == "ok"
+    assert seen["input"] == "judge these lines" and "judge these lines" not in seen["cmd"]
+    assert seen["cmd"][-2:] == ["--tools", ""]
