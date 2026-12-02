@@ -11,6 +11,7 @@ and compiles the letter (exactly 1 page), registers drafts, and the owner approv
 from __future__ import annotations
 
 from jobharness import config
+from jobharness.harness.models.base import api_cost, runtime_note
 from jobharness.agents import tailor
 from jobharness.agents.writer_tools import AGENT, build_registry
 from jobharness.cv import render as cvrender
@@ -120,10 +121,10 @@ def _judge(conn, r: Run, row: dict, spec: WritingSpec, inv, judge_adapter) -> di
         return {lid: {"verdict": "unjudged", "flags": [], "reason": f"judge failed: {type(e).__name__}"}
                 for lid, _ in spec.lines()}
     u = turn.usage
-    r.log("model", {"role": "judge", "text": turn.text, "stop": turn.stop}, model=turn.model, tokens_in=u.tokens_in,
-          tokens_out=u.tokens_out, cache_read=u.cache_read, cost_usd=u.cost_usd, latency_ms=u.latency_ms)
+    r.log("model", {"role": "judge", "text": turn.text, "stop": turn.stop, **runtime_note(turn)}, model=turn.model, tokens_in=u.tokens_in,
+          tokens_out=u.tokens_out, cache_read=u.cache_read, cost_usd=api_cost(turn), latency_ms=u.latency_ms)
     usage["steps"] = usage.get("steps", 0) + 1
-    usage["tokens_in"] = usage.get("tokens_in", 0) + u.tokens_in + u.cache_read
+    usage["tokens_in"] = usage.get("tokens_in", 0) + u.tokens_in + u.cache_read + u.cache_write
     usage["tokens_out"] = usage.get("tokens_out", 0) + u.tokens_out
     if u.cost_usd is None:
         usage["cost_unknown"] = True

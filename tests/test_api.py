@@ -60,3 +60,22 @@ def test_demo_workspace_seeds(tmp_path, monkeypatch):
     assert tracks["Senior Software Engineer, Agent Runtime"] == "secondary"
     langs = c.execute("SELECT languages_required_json FROM postings WHERE title LIKE 'Applied AI%'").fetchone()[0]
     assert langs == '["Mandarin"]'
+
+
+def test_subscription_run_is_not_api_spend(client, posting):
+    """A Claude Code judge call is logged with its list price in the payload, not as spend, and the
+    runs table shows the run's own token totals (which count cached input)."""
+    from jobharness.db import repo
+    from jobharness.harness.models.base import Turn, Usage, api_cost, runtime_note
+    from jobharness.harness.runs import Run
+    conn = repo.connect()
+    r = Run.create(conn, kind="tailor", agent="tailor_cv", posting_id=posting["id"])
+    turn = Turn(text="{}", tool_calls=[], stop="end", model="claude-opus-5-5", extra={"runtime": "claude_code"},
+                usage=Usage(tokens_in=2, tokens_out=150, cache_write=9000, cost_usd=0.011))
+    r.log("model", {"role": "judge", **runtime_note(turn)}, model=turn.model, tokens_in=2, tokens_out=150,
+          cost_usd=api_cost(turn))
+    r.set_usage({"tokens_in": 9002, "tokens_out": 150, "cost_usd": 0.011, "runtime": "claude_code"})
+    run = next(x for x in client.get("/api/runs").json() if x["id"] == r.id)
+    assert run["tokens_in"] == 9002 and run["cost_usd"] == 0 and run["usage_cost"] == 0.011
+    row = next(x for x in client.get("/api/telemetry").json()["by_model"] if x["agent"] == "tailor_cv")
+    assert row["runtime"] == "claude_code" and row["cost_usd"] == 0

@@ -88,3 +88,14 @@ def price(model: str, u: Usage, overrides: dict | None = None) -> float | None:
         cread = 0.0
     return round((u.tokens_in * inp + u.tokens_out * out + u.cache_read * cread
                   + u.cache_write * inp * CACHE_WRITE_MULT) / 1e6, 6)
+
+
+def api_cost(turn: Turn) -> float | None:
+    """Spend to record on the turn's event. A subscription runtime (Claude Code, Codex) charges
+    nothing per call, so its event carries no cost; the list-price equivalent goes in the payload."""
+    return None if turn.extra.get("runtime") else turn.usage.cost_usd
+
+
+def runtime_note(turn: Turn) -> dict:
+    rt = turn.extra.get("runtime")
+    return {"runtime": rt, "list_price_usd": turn.usage.cost_usd} if rt else {}
