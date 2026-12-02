@@ -88,6 +88,23 @@ uv run jh cv approve <artifact_id> --ok-stretch "profile,acme#2"
 Inputs come from `profile/seed.yaml`: the last `cv_master` entry, `profile_facts`, and `claims_policy`.
 See `demo/` for a fictional example of all three.
 
+### Does the check work? A pre-registered eval
+
+`evals/fabrication/` holds 45 labelled lines: honest rewrites, fair inferences, mechanical fabrications
+(new numbers, tools, stronger verbs) and semantic ones the rules can't see ("most tickets", "single-handedly",
+"tech lead"). Cases and pass/fail gates were committed before the first run.
+
+| | Result (v2) |
+|---|---|
+| Fabrications blocked, end to end | 26/26 |
+| Honest lines blocked | 0/19 |
+| Semantic fabrications caught by the judge (Opus 5.5 / Haiku 5.5) | 12/12 / 12/12 |
+| Judge cost per pass, list price (Opus / Haiku) | $0.078 / about $0.0035 |
+
+The first run missed three gates. It found four bugs, including a Claude Code judge path that had never
+worked; all are fixed with regression tests. Details, judge variance and limits:
+[evals/fabrication/RESULTS.md](evals/fabrication/RESULTS.md). Layer A runs in the test suite.
+
 ## Cover letters, form answers and your angle
 
 ```bash

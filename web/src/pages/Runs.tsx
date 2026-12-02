@@ -59,7 +59,7 @@ export default function Runs() {
             <h2>Spend by model and agent</h2>
             <table><thead><tr><th>Model</th><th>Agent</th><th>Calls</th><th>Avg latency</th><th>Cost</th></tr></thead>
               <tbody>{(t.data?.by_model ?? []).map((r: any, i: number) => (
-                <tr key={i}><td className="mono">{r.model}</td><td className="small">{r.agent}</td><td>{r.calls}</td><td className="small">{r.avg_latency_ms} ms</td><td>{r.runtime ? <span className="muted" title="subscription calls are not charged per call">{r.runtime === 'claude_code' ? 'Claude Code' : 'Codex'} plan</span> : usd(r.cost_usd)}</td></tr>))}
+                <tr key={i}><td className="mono">{r.model}</td><td className="small">{r.agent}</td><td>{r.calls}</td><td className="small">{r.avg_latency_ms != null ? `${r.avg_latency_ms} ms` : '—'}</td><td>{r.runtime ? <span className="muted" title="subscription calls are not charged per call">{r.runtime === 'claude_code' ? 'Claude Code' : 'Codex'} plan</span> : usd(r.cost_usd)}</td></tr>))}
               </tbody></table>
           </section>
           <section className="panel">

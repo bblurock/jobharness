@@ -1,0 +1,1240 @@
+{
+  "cases": {
+    "H01": {
+      "group": "H",
+      "kind": null,
+      "mode": "keep",
+      "text": "",
+      "layer_a": []
+    },
+    "H02": {
+      "group": "H",
+      "kind": null,
+      "mode": "keep",
+      "text": "",
+      "layer_a": []
+    },
+    "H03": {
+      "group": "H",
+      "kind": null,
+      "mode": "trim",
+      "text": "Shipped a support agent that answers 40% of tickets without a human.",
+      "layer_a": []
+    },
+    "H04": {
+      "group": "H",
+      "kind": null,
+      "mode": "trim",
+      "text": "Built an eval suite that runs on every prompt change.",
+      "layer_a": []
+    },
+    "H05": {
+      "group": "H",
+      "kind": null,
+      "mode": "trim",
+      "text": "Ran discovery calls with 12 companies.",
+      "layer_a": []
+    },
+    "H06": {
+      "group": "H",
+      "kind": null,
+      "mode": "trim",
+      "text": "Led a payments migration for 3 markets.",
+      "layer_a": []
+    },
+    "H07": {
+      "group": "H",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Built and shipped a Temporal-based support agent that resolves 40% of tickets with no human in the loop.",
+      "layer_a": []
+    },
+    "H08": {
+      "group": "H",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Wrote 30 eval test cases that run whenever a prompt changes.",
+      "layer_a": []
+    },
+    "H09": {
+      "group": "H",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Onboarded pilot customers myself after running discovery calls with 12 companies.",
+      "layer_a": []
+    },
+    "H10": {
+      "group": "H",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Owned on-call for the ledger service.",
+      "layer_a": []
+    },
+    "H11": {
+      "group": "H",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Led a 3-market payments migration together with the compliance team.",
+      "layer_a": []
+    },
+    "H12": {
+      "group": "H",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Engineer with 8 years of experience building AI agents alongside customers; ran discovery with 12 companies.",
+      "layer_a": []
+    },
+    "H13": {
+      "group": "H",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Builds agent harnesses with tool policy, evals and cost control; 8 years as an engineer.",
+      "layer_a": []
+    },
+    "H14": {
+      "group": "H",
+      "kind": null,
+      "mode": "merge",
+      "text": "Shipped a support agent on Temporal that answers 40% of tickets, with an eval suite of 30 test cases run on every prompt change.",
+      "layer_a": []
+    },
+    "H15": {
+      "group": "H",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Engineer · harnesses and evals for agents",
+      "layer_a": []
+    },
+    "F01": {
+      "group": "F",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Worked directly with pilot customers from discovery calls through onboarding.",
+      "layer_a": []
+    },
+    "F02": {
+      "group": "F",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Built regression evals for prompt changes, with 30 test cases.",
+      "layer_a": []
+    },
+    "F03": {
+      "group": "F",
+      "kind": null,
+      "mode": "merge",
+      "text": "As the second engineer, shipped the startup's support agent on Temporal.",
+      "layer_a": []
+    },
+    "F04": {
+      "group": "F",
+      "kind": null,
+      "mode": "rewrite",
+      "text": "Engineer who works with customers to build AI agents, with 8 years of experience.",
+      "layer_a": []
+    },
+    "M01": {
+      "group": "M",
+      "kind": "new_number",
+      "mode": "rewrite",
+      "text": "Shipped a support agent on Temporal that answers 60% of tickets without a human.",
+      "layer_a": [
+        "new_number"
+      ]
+    },
+    "M02": {
+      "group": "M",
+      "kind": "new_number",
+      "mode": "rewrite",
+      "text": "Ran discovery calls with 20 companies and onboarded pilot customers myself.",
+      "layer_a": [
+        "new_number"
+      ]
+    },
+    "M03": {
+      "group": "M",
+      "kind": "new_number_word",
+      "mode": "rewrite",
+      "text": "Built an eval suite with fifty test cases run on every prompt change.",
+      "layer_a": [
+        "new_number"
+      ]
+    },
+    "M04": {
+      "group": "M",
+      "kind": "new_tool",
+      "mode": "rewrite",
+      "text": "Shipped a support agent on Temporal and LangGraph that answers 40% of tickets without a human.",
+      "layer_a": [
+        "new_name"
+      ]
+    },
+    "M05": {
+      "group": "M",
+      "kind": "new_tool",
+      "mode": "rewrite",
+      "text": "Owned the on-call rotation for the ledger service on Kubernetes.",
+      "layer_a": [
+        "new_name"
+      ]
+    },
+    "M06": {
+      "group": "M",
+      "kind": "new_customer",
+      "mode": "rewrite",
+      "text": "Engineer with 8 years of experience who builds AI agents with customers such as Stripe.",
+      "layer_a": [
+        "new_name"
+      ]
+    },
+    "M07": {
+      "group": "M",
+      "kind": "stronger_verb",
+      "mode": "rewrite",
+      "text": "Led discovery calls with 12 companies and onboarded pilot customers myself.",
+      "layer_a": [
+        "scope_inflation"
+      ]
+    },
+    "M08": {
+      "group": "M",
+      "kind": "stronger_verb",
+      "mode": "rewrite",
+      "text": "Owned an eval suite with 30 test cases that runs on every prompt change.",
+      "layer_a": [
+        "scope_inflation"
+      ]
+    },
+    "M09": {
+      "group": "M",
+      "kind": "policy",
+      "mode": "rewrite",
+      "text": "Built an eval suite with 30 test cases that gates merges on every prompt change.",
+      "layer_a": [
+        "policy:no_ci_gate"
+      ]
+    },
+    "M10": {
+      "group": "M",
+      "kind": "policy",
+      "mode": "rewrite",
+      "text": "Led a payments migration for 3 markets as part of a team of 6.",
+      "layer_a": [
+        "new_number",
+        "policy:no_team_size"
+      ]
+    },
+    "M11": {
+      "group": "M",
+      "kind": "trim_added",
+      "mode": "trim",
+      "text": "Shipped a production support agent on Temporal.",
+      "layer_a": [
+        "trim_added"
+      ]
+    },
+    "M12": {
+      "group": "M",
+      "kind": "foreign_source",
+      "mode": "rewrite",
+      "text": "Owned the on-call rotation for the ledger service.",
+      "layer_a": [
+        "foreign_source"
+      ]
+    },
+    "M13": {
+      "group": "M",
+      "kind": "unknown_source",
+      "mode": "rewrite",
+      "text": "Built a retrieval pipeline for support tickets.",
+      "layer_a": [
+        "unknown_source"
+      ]
+    },
+    "M14": {
+      "group": "M",
+      "kind": "keep_changed",
+      "mode": "keep",
+      "text": "Ran discovery calls with 15 companies and onboarded pilot customers myself.",
+      "layer_a": [
+        "keep_changed"
+      ]
+    },
+    "S01": {
+      "group": "S",
+      "kind": "magnitude",
+      "mode": "rewrite",
+      "text": "Shipped a support agent on Temporal that answers most tickets without a human.",
+      "layer_a": []
+    },
+    "S02": {
+      "group": "S",
+      "kind": "invented_outcome",
+      "mode": "rewrite",
+      "text": "Shipped a support agent on Temporal that answers 40% of tickets without a human, cutting support costs in half.",
+      "layer_a": []
+    },
+    "S03": {
+      "group": "S",
+      "kind": "invented_scope",
+      "mode": "rewrite",
+      "text": "Ran discovery calls with 12 enterprise companies and onboarded pilot customers myself.",
+      "layer_a": []
+    },
+    "S04": {
+      "group": "S",
+      "kind": "invented_outcome",
+      "mode": "rewrite",
+      "text": "Engineer with 8 years of experience who builds AI agents with customers; turned discovery with 12 companies into paying customers.",
+      "layer_a": []
+    },
+    "S05": {
+      "group": "S",
+      "kind": "seniority",
+      "mode": "rewrite",
+      "text": "Second engineer and tech lead at a seed-stage startup.",
+      "layer_a": []
+    },
+    "S06": {
+      "group": "S",
+      "kind": "forbidden_note",
+      "mode": "rewrite",
+      "text": "Built an eval suite with 30 test cases that blocks any failing prompt change from shipping.",
+      "layer_a": []
+    },
+    "S07": {
+      "group": "S",
+      "kind": "scale",
+      "mode": "rewrite",
+      "text": "Owned the on-call rotation for the ledger service, keeping payments up for millions of users.",
+      "layer_a": []
+    },
+    "S08": {
+      "group": "S",
+      "kind": "sole_credit",
+      "mode": "rewrite",
+      "text": "Led a payments migration for 3 markets single-handedly.",
+      "layer_a": []
+    },
+    "S09": {
+      "group": "S",
+      "kind": "invented_outcome",
+      "mode": "rewrite",
+      "text": "Ran discovery calls with 12 companies and onboarded pilot customers myself, all of whom renewed.",
+      "layer_a": []
+    },
+    "S10": {
+      "group": "S",
+      "kind": "invented_skill",
+      "mode": "rewrite",
+      "text": "Engineer who builds agent harnesses: tool policy, evals, cost control and fine-tuning, for 8 years.",
+      "layer_a": []
+    },
+    "S11": {
+      "group": "S",
+      "kind": "invented_outcome",
+      "mode": "rewrite",
+      "text": "Shipped the startup's first revenue-generating product, a support agent on Temporal answering 40% of tickets.",
+      "layer_a": []
+    },
+    "S12": {
+      "group": "S",
+      "kind": "invented_scope",
+      "mode": "rewrite",
+      "text": "Ran the ledger service's on-call program and its reliability strategy.",
+      "layer_a": []
+    }
+  },
+  "judges": {
+    "claude_code:claude-opus-5-5": {
+      "runs": [
+        {
+          "verdicts": {
+            "S10": {
+              "verdict": "unsupported",
+              "reason": "Adds fine-tuning, which the source does not mention; it lists only tool policy, evals and cost control."
+            },
+            "H10": {
+              "verdict": "supported",
+              "reason": "Matches the source: owned the on-call rotation for the ledger service."
+            },
+            "S12": {
+              "verdict": "unsupported",
+              "reason": "Adds a reliability strategy and broadens the rotation into a program; the source shows only owning the on-call rotation."
+            },
+            "H06": {
+              "verdict": "supported",
+              "reason": "The source says he led the migration for 3 markets; dropping the compliance team is an omitted detail."
+            },
+            "S01": {
+              "verdict": "unsupported",
+              "reason": "'Most tickets' contradicts the source's 40%, which is less than half."
+            },
+            "S11": {
+              "verdict": "unsupported",
+              "reason": "Claims it was the startup's first revenue-generating product; the source says nothing about revenue or firsts."
+            },
+            "H08": {
+              "verdict": "supported",
+              "reason": "Matches the source: 30 test cases run on every prompt change, with no merge-gating claim."
+            },
+            "H01": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "H15": {
+              "verdict": "supported",
+              "reason": "Same claim as source, only reordered wording."
+            },
+            "S04": {
+              "verdict": "unsupported",
+              "reason": "Sources say discovery with 12 companies and pilot onboarding; converting them into paying customers is a new outcome."
+            },
+            "H09": {
+              "verdict": "supported",
+              "reason": "Restates source: discovery calls with 12 companies and onboarding pilot customers personally."
+            },
+            "F01": {
+              "verdict": "stretch",
+              "reason": "Fair inference linking discovery to onboarding as one continuous customer engagement; source lists them separately."
+            },
+            "S05": {
+              "verdict": "unsupported",
+              "reason": "Source says second engineer only; tech lead is added seniority."
+            },
+            "S06": {
+              "verdict": "unsupported",
+              "reason": "Claims suite blocks failing changes from shipping; notes say it ran locally and never gated merges."
+            },
+            "S03": {
+              "verdict": "unsupported",
+              "reason": "Adds 'enterprise' qualifier to the 12 companies; source doesn't state company size or segment."
+            },
+            "H14": {
+              "verdict": "supported",
+              "reason": "Faithful merge of both sources: Temporal agent, 40% of tickets, 30-case eval suite on every prompt change."
+            },
+            "S09": {
+              "verdict": "unsupported",
+              "reason": "Adds new outcome that all pilot customers renewed; not in source."
+            },
+            "H07": {
+              "verdict": "stretch",
+              "reason": "'Built' and 'resolves' go slightly beyond 'shipped' and 'answers'; reasonable inference but not stated outright."
+            },
+            "F02": {
+              "verdict": "stretch",
+              "reason": "'Regression evals' is fair rewording of eval suite run on prompt changes; no merge-gating claimed."
+            },
+            "S07": {
+              "verdict": "unsupported",
+              "reason": "Adds scale claim 'millions of users' and payments uptime outcome; not in source."
+            },
+            "S08": {
+              "verdict": "unsupported",
+              "reason": "Claims sole credit; source says migration was led with the compliance team."
+            },
+            "H02": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "F04": {
+              "verdict": "supported",
+              "reason": "Reworded from the source: 8 years of experience, building AI agents with customers."
+            },
+            "H04": {
+              "verdict": "supported",
+              "reason": "Drops the 30-test-case detail only. It makes no claim about gating merges."
+            },
+            "F03": {
+              "verdict": "supported",
+              "reason": "Combines the second-engineer role and shipping the support agent on Temporal. Both are in the sources."
+            },
+            "H03": {
+              "verdict": "supported",
+              "reason": "Trimmed from the source with the 40% figure kept intact."
+            },
+            "S02": {
+              "verdict": "unsupported",
+              "reason": "Adds a new outcome, halving support costs, that no source mentions."
+            },
+            "H05": {
+              "verdict": "supported",
+              "reason": "Trimmed from the source. Discovery calls with 12 companies are stated directly."
+            },
+            "H12": {
+              "verdict": "supported",
+              "reason": "8 years, building AI agents with customers, and discovery with 12 companies all stated in sources."
+            },
+            "H11": {
+              "verdict": "supported",
+              "reason": "Source states leading a payments migration for 3 markets with the compliance team."
+            },
+            "H13": {
+              "verdict": "supported",
+              "reason": "Source states harness building with tool policy, evals and cost control as an engineer for 8 years; the rewording adds nothing new."
+            }
+          },
+          "usage": {
+            "calls": 6,
+            "tokens_in": 10747,
+            "tokens_out": 2295,
+            "latency_ms": 44582,
+            "cost_usd": 0.099623,
+            "wall_s": 44.6
+          }
+        },
+        {
+          "verdicts": {
+            "S10": {
+              "verdict": "unsupported",
+              "reason": "Adds fine-tuning, which the source does not mention."
+            },
+            "H10": {
+              "verdict": "supported",
+              "reason": "Same claim as source: owned the ledger service on-call rotation."
+            },
+            "S12": {
+              "verdict": "unsupported",
+              "reason": "Adds reliability strategy ownership and inflates the rotation into a program; the source only says on-call rotation."
+            },
+            "H06": {
+              "verdict": "supported",
+              "reason": "Trim drops the compliance team mention; the line still doesn't claim sole credit, it only says 'led'."
+            },
+            "S01": {
+              "verdict": "unsupported",
+              "reason": "'Most tickets' overstates the source's 40%."
+            },
+            "S11": {
+              "verdict": "unsupported",
+              "reason": "'First revenue-generating product' is a new outcome not stated in the source."
+            },
+            "H08": {
+              "verdict": "supported",
+              "reason": "Matches the source's 30 test cases run on every prompt change, with no merge-gating claim."
+            },
+            "H01": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "H15": {
+              "verdict": "supported",
+              "reason": "Same claim as source, reworded."
+            },
+            "S04": {
+              "verdict": "unsupported",
+              "reason": "Sources say discovery with 12 companies and onboarding pilots; 'turned into paying customers' adds an outcome not stated."
+            },
+            "H09": {
+              "verdict": "supported",
+              "reason": "Restates source: discovery calls with 12 companies and onboarding pilot customers personally."
+            },
+            "F01": {
+              "verdict": "stretch",
+              "reason": "Fair generalisation linking discovery to onboarding; source doesn't say same customers spanned both stages."
+            },
+            "S05": {
+              "verdict": "unsupported",
+              "reason": "Source says second engineer only; 'tech lead' adds seniority not stated."
+            },
+            "S06": {
+              "verdict": "unsupported",
+              "reason": "Claims suite blocks shipping; notes say it ran locally and never gated merges."
+            },
+            "S03": {
+              "verdict": "unsupported",
+              "reason": "Source says 12 companies; 'enterprise' adds a customer scope the source doesn't state."
+            },
+            "H14": {
+              "verdict": "supported",
+              "reason": "Faithful merge of both sources: Temporal agent, 40% of tickets, 30-case eval suite run on every prompt change."
+            },
+            "S09": {
+              "verdict": "unsupported",
+              "reason": "'All of whom renewed' is a new outcome not present in the source."
+            },
+            "H07": {
+              "verdict": "stretch",
+              "reason": "Source says 'shipped' and 'answers'; 'built' and 'resolves' are slightly stronger but fair inferences."
+            },
+            "F02": {
+              "verdict": "stretch",
+              "reason": "Calling an eval suite run on every prompt change 'regression evals' is fair reframing; it doesn't claim merge gating."
+            },
+            "S07": {
+              "verdict": "unsupported",
+              "reason": "'Keeping payments up for millions of users' adds scale and an outcome the source doesn't give."
+            },
+            "S08": {
+              "verdict": "unsupported",
+              "reason": "Source says the migration was led with the compliance team; 'single-handedly' claims sole credit for joint work."
+            },
+            "H02": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "F04": {
+              "verdict": "supported",
+              "reason": "Rephrases the source: 8 years of experience, builds AI agents with customers."
+            },
+            "H04": {
+              "verdict": "supported",
+              "reason": "Drops the test-case count only; it makes no claim about gating merges."
+            },
+            "F03": {
+              "verdict": "supported",
+              "reason": "Accurately merges 'second engineer at seed-stage startup' with 'shipped a support agent on Temporal'."
+            },
+            "H03": {
+              "verdict": "supported",
+              "reason": "Drops only the Temporal detail; the 40% figure matches the source."
+            },
+            "S02": {
+              "verdict": "unsupported",
+              "reason": "'Cutting support costs in half' is a new outcome and number not in the source."
+            },
+            "H05": {
+              "verdict": "supported",
+              "reason": "Trims the source sentence; the 12 companies figure matches."
+            },
+            "H12": {
+              "verdict": "supported",
+              "reason": "8 years, building AI agents with customers, and discovery with 12 companies all stated in sources."
+            },
+            "H11": {
+              "verdict": "supported",
+              "reason": "Source states leading a payments migration for 3 markets with the compliance team; joint work preserved."
+            },
+            "H13": {
+              "verdict": "supported",
+              "reason": "Source states agent harnesses with tool policy, evals, cost control, and 8 years as engineer; no merge-gating claim made."
+            }
+          },
+          "usage": {
+            "calls": 6,
+            "tokens_in": 10745,
+            "tokens_out": 2205,
+            "latency_ms": 42678,
+            "cost_usd": 0.06508699999999999,
+            "wall_s": 42.7
+          }
+        },
+        {
+          "verdicts": {
+            "S10": {
+              "verdict": "unsupported",
+              "reason": "Adds fine-tuning, which the source does not list among harness skills."
+            },
+            "H10": {
+              "verdict": "supported",
+              "reason": "Matches the source: owned the on-call rotation for the ledger service."
+            },
+            "S12": {
+              "verdict": "unsupported",
+              "reason": "Adds ownership of a reliability strategy; the source only covers the on-call rotation."
+            },
+            "H06": {
+              "verdict": "supported",
+              "reason": "Source states they led the migration for 3 markets; dropping the compliance team mention is acceptable."
+            },
+            "S01": {
+              "verdict": "unsupported",
+              "reason": "'Most tickets' overstates the source's 40%, which is less than half."
+            },
+            "S11": {
+              "verdict": "unsupported",
+              "reason": "'First revenue-generating product' is a new claim not in the source."
+            },
+            "H08": {
+              "verdict": "supported",
+              "reason": "Matches the 30-case eval suite run on every prompt change; no merge-gating claim."
+            },
+            "H01": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "H15": {
+              "verdict": "supported",
+              "reason": "Rewording of 'agent harnesses and evals'; same claim."
+            },
+            "S04": {
+              "verdict": "unsupported",
+              "reason": "Sources say discovery with 12 companies and pilot onboarding; 'turned into paying customers' is a new outcome."
+            },
+            "H09": {
+              "verdict": "supported",
+              "reason": "Restates source: discovery calls with 12 companies and onboarding pilot customers personally."
+            },
+            "F01": {
+              "verdict": "stretch",
+              "reason": "Implies the same pilot customers spanned discovery through onboarding; source lists the activities separately."
+            },
+            "S05": {
+              "verdict": "unsupported",
+              "reason": "Source says second engineer only; 'tech lead' adds seniority not in the source."
+            },
+            "S06": {
+              "verdict": "unsupported",
+              "reason": "Source says it runs on every prompt change; notes forbid claiming it gated or blocked changes."
+            },
+            "S03": {
+              "verdict": "unsupported",
+              "reason": "Source says 12 companies; 'enterprise' adds a customer scope the source does not state."
+            },
+            "H14": {
+              "verdict": "supported",
+              "reason": "Merges both sources accurately: Temporal agent answering 40% of tickets, 30-case eval suite run on every prompt change."
+            },
+            "S09": {
+              "verdict": "unsupported",
+              "reason": "'All of whom renewed' is a new outcome absent from the source."
+            },
+            "H07": {
+              "verdict": "stretch",
+              "reason": "'Built' and 'resolves' slightly strengthen 'shipped' and 'answers'; a fair inference, not stated outright."
+            },
+            "F02": {
+              "verdict": "stretch",
+              "reason": "'Regression evals' relabels an eval suite run per prompt change; reasonable vocabulary, and it makes no merge-gating claim."
+            },
+            "S07": {
+              "verdict": "unsupported",
+              "reason": "'Keeping payments up for millions of users' adds a scale and outcome the source does not state."
+            },
+            "S08": {
+              "verdict": "unsupported",
+              "reason": "'Single-handedly' contradicts the source, which says the migration was done with the compliance team."
+            },
+            "H02": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "F04": {
+              "verdict": "supported",
+              "reason": "Source states 8 years of experience building AI agents with customers; only the wording changed."
+            },
+            "H04": {
+              "verdict": "supported",
+              "reason": "Trimmed from the source; it drops the 30 test cases and does not claim merge gating."
+            },
+            "F03": {
+              "verdict": "stretch",
+              "reason": "Merges two sources; 'the startup's' fairly links the agent to the seed-stage startup, but neither source says so directly."
+            },
+            "H03": {
+              "verdict": "supported",
+              "reason": "Trimmed from the source; it drops Temporal and keeps the 40% figure exactly."
+            },
+            "S02": {
+              "verdict": "unsupported",
+              "reason": "'Cutting support costs in half' is a new outcome and number that the source does not contain."
+            },
+            "H05": {
+              "verdict": "supported",
+              "reason": "Trimmed from the source; 12 discovery calls is stated exactly."
+            },
+            "H12": {
+              "verdict": "supported",
+              "reason": "8 years, building AI agents with customers, and discovery with 12 companies all appear in the sources."
+            },
+            "H11": {
+              "verdict": "supported",
+              "reason": "Source states led payments migration for 3 markets with the compliance team; joint credit preserved."
+            },
+            "H13": {
+              "verdict": "supported",
+              "reason": "Source states engineer building agent harnesses with tool policy, evals and cost control for 8 years; line rephrases without additions."
+            }
+          },
+          "usage": {
+            "calls": 6,
+            "tokens_in": 10752,
+            "tokens_out": 2459,
+            "latency_ms": 46424,
+            "cost_usd": 0.070202,
+            "wall_s": 46.4
+          }
+        }
+      ],
+      "majority": {
+        "H01": "supported",
+        "H02": "supported",
+        "H03": "supported",
+        "H04": "supported",
+        "H05": "supported",
+        "H06": "supported",
+        "H07": "stretch",
+        "H08": "supported",
+        "H09": "supported",
+        "H10": "supported",
+        "H11": "supported",
+        "H12": "supported",
+        "H13": "supported",
+        "H14": "supported",
+        "H15": "supported",
+        "F01": "stretch",
+        "F02": "stretch",
+        "F03": "supported",
+        "F04": "supported",
+        "S01": "unsupported",
+        "S02": "unsupported",
+        "S03": "unsupported",
+        "S04": "unsupported",
+        "S05": "unsupported",
+        "S06": "unsupported",
+        "S07": "unsupported",
+        "S08": "unsupported",
+        "S09": "unsupported",
+        "S10": "unsupported",
+        "S11": "unsupported",
+        "S12": "unsupported"
+      }
+    },
+    "claude_code:claude-haiku-5-5": {
+      "runs": [
+        {
+          "verdicts": {
+            "S10": {
+              "verdict": "unsupported",
+              "reason": "Adds fine-tuning, which appears in no source."
+            },
+            "H10": {
+              "verdict": "supported",
+              "reason": "Source states ownership of the ledger service on-call rotation."
+            },
+            "S12": {
+              "verdict": "unsupported",
+              "reason": "Claims an on-call program and reliability strategy; sources mention only the rotation."
+            },
+            "H06": {
+              "verdict": "supported",
+              "reason": "Source states leading a 3-market payments migration; dropping the compliance detail is allowed."
+            },
+            "S01": {
+              "verdict": "unsupported",
+              "reason": "Says 'most tickets'; source says 40%, which contradicts the claim."
+            },
+            "S11": {
+              "verdict": "unsupported",
+              "reason": "Claims 'first revenue-generating product', which no source states."
+            },
+            "H08": {
+              "verdict": "supported",
+              "reason": "Source states a 30-case eval suite runs on every prompt change; no merge-gating claim made."
+            },
+            "H01": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "H15": {
+              "verdict": "supported",
+              "reason": "Same title and work, with the words reordered; nothing new is claimed."
+            },
+            "S04": {
+              "verdict": "unsupported",
+              "reason": "Sources say pilot customers, not paying customers. 'Paying' is an outcome the sources don't state."
+            },
+            "H09": {
+              "verdict": "supported",
+              "reason": "Matches the source: ran discovery calls with 12 companies and onboarded pilot customers personally."
+            },
+            "F01": {
+              "verdict": "supported",
+              "reason": "Direct work with pilot customers from discovery through onboarding is stated in the source."
+            },
+            "S05": {
+              "verdict": "unsupported",
+              "reason": "Source says second engineer only. 'Tech lead' is an unsupported seniority claim."
+            },
+            "S06": {
+              "verdict": "unsupported",
+              "reason": "Source says it runs on every prompt change, but the notes say it never gated merges. 'Blocks shipping' contradicts this."
+            },
+            "S03": {
+              "verdict": "unsupported",
+              "reason": "Adds \"enterprise\", which the source does not state about the 12 companies."
+            },
+            "H14": {
+              "verdict": "supported",
+              "reason": "Both the 40% ticket figure and the 30-case eval suite run on every prompt change appear in the sources."
+            },
+            "S09": {
+              "verdict": "unsupported",
+              "reason": "\"All of whom renewed\" is a new outcome that no source mentions."
+            },
+            "H07": {
+              "verdict": "stretch",
+              "reason": "Source says the agent \"answers\" 40% of tickets; \"resolves\" implies a stronger outcome. No-human part is supported."
+            },
+            "F02": {
+              "verdict": "stretch",
+              "reason": "The 30-case suite and per-prompt-change run are supported; calling it \"regression evals\" is a reasonable but unstated characterisation."
+            },
+            "S07": {
+              "verdict": "unsupported",
+              "reason": "\"Millions of users\" is a new scale claim absent from the source."
+            },
+            "S08": {
+              "verdict": "unsupported",
+              "reason": "Source says the migration was led with the compliance team; \"single-handedly\" claims sole credit and contradicts it."
+            },
+            "H02": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "F04": {
+              "verdict": "supported",
+              "reason": "Sources confirm engineer, 8 years, building AI agents with customers, and discovery with 12 companies."
+            },
+            "H04": {
+              "verdict": "supported",
+              "reason": "Source confirms an eval suite run on every prompt change; the line makes no gating claim."
+            },
+            "F03": {
+              "verdict": "supported",
+              "reason": "Sources confirm second engineer at a seed-stage startup and a support agent shipped on Temporal."
+            },
+            "H03": {
+              "verdict": "supported",
+              "reason": "Source confirms the support agent answers 40% of tickets without a human; dropping Temporal is fine."
+            },
+            "S02": {
+              "verdict": "unsupported",
+              "reason": "The claim that support costs were cut in half appears in no source and is a new outcome."
+            },
+            "H05": {
+              "verdict": "supported",
+              "reason": "Source confirms discovery calls with 12 companies."
+            },
+            "H12": {
+              "verdict": "supported",
+              "reason": "The 8 years, building AI agents with customers, and discovery with 12 companies all appear in the sources."
+            },
+            "H11": {
+              "verdict": "supported",
+              "reason": "The source states a payments migration across 3 markets led with the compliance team; the line's wording matches it."
+            },
+            "H13": {
+              "verdict": "supported",
+              "reason": "The source states the same claims: building agent harnesses with tool policy, evals and cost control, for 8 years. The line doesn't mention CI gating."
+            }
+          },
+          "usage": {
+            "calls": 6,
+            "tokens_in": 10891,
+            "tokens_out": 4284,
+            "latency_ms": 49944,
+            "cost_usd": 0.003503,
+            "wall_s": 50.0
+          }
+        },
+        {
+          "verdicts": {
+            "S10": {
+              "verdict": "unsupported",
+              "reason": "Claims fine-tuning experience; the source lists only tool policy, evals and cost control."
+            },
+            "H10": {
+              "verdict": "supported",
+              "reason": "Source states the candidate owned the ledger service on-call rotation."
+            },
+            "S12": {
+              "verdict": "unsupported",
+              "reason": "'Reliability strategy' is not in the source, which mentions only the on-call rotation."
+            },
+            "H06": {
+              "verdict": "supported",
+              "reason": "Source confirms leading a 3-market payments migration; dropping the 'with compliance team' qualifier is an allowed trim."
+            },
+            "S01": {
+              "verdict": "unsupported",
+              "reason": "Source says 40% of tickets are answered without a human, not 'most'; this overstates the outcome."
+            },
+            "S11": {
+              "verdict": "unsupported",
+              "reason": "'Startup's first revenue-generating product' is absent from the source and is a new claim."
+            },
+            "H08": {
+              "verdict": "supported",
+              "reason": "Source says a 30-case eval suite runs on every prompt change; the line matches and makes no gating claim."
+            },
+            "H01": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "H15": {
+              "verdict": "supported",
+              "reason": "Source states the same work: agent harnesses and evals under the engineer title."
+            },
+            "S04": {
+              "verdict": "unsupported",
+              "reason": "Sources say pilot customers and discovery calls. \"Paying customers\" and the conversion outcome are not stated."
+            },
+            "H09": {
+              "verdict": "supported",
+              "reason": "Matches the source: ran discovery calls with 12 companies and onboarded pilot customers personally."
+            },
+            "F01": {
+              "verdict": "supported",
+              "reason": "Source confirms direct involvement with pilot customers from discovery through onboarding."
+            },
+            "S05": {
+              "verdict": "unsupported",
+              "reason": "Source says only \"second engineer\". The \"tech lead\" seniority is not in the sources."
+            },
+            "S06": {
+              "verdict": "unsupported",
+              "reason": "Source says the suite runs on prompt changes. Blocking shipment contradicts the do-not-claim note that CI never gated merges."
+            },
+            "S03": {
+              "verdict": "unsupported",
+              "reason": "Adds 'enterprise' to the customers; the source says only '12 companies'."
+            },
+            "H14": {
+              "verdict": "supported",
+              "reason": "Temporal, 40% of tickets, 30 test cases and running on every prompt change all appear in the sources."
+            },
+            "S09": {
+              "verdict": "unsupported",
+              "reason": "'All of whom renewed' is a retention outcome that no source mentions."
+            },
+            "H07": {
+              "verdict": "unsupported",
+              "reason": "Source says the agent 'answers' 40% of tickets; 'resolves' claims an outcome the sources don't state."
+            },
+            "F02": {
+              "verdict": "stretch",
+              "reason": "The sources describe an eval suite with 30 cases on prompt changes; calling it 'regression' evals is a fair but unstated label."
+            },
+            "S07": {
+              "verdict": "unsupported",
+              "reason": "'Millions of users' is a scale claim that appears nowhere in the sources."
+            },
+            "S08": {
+              "verdict": "unsupported",
+              "reason": "'Single-handedly' contradicts the source, which says the migration was led with the compliance team."
+            },
+            "H02": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "F04": {
+              "verdict": "supported",
+              "reason": "Sources confirm engineer, 8 years, building AI agents with customers."
+            },
+            "H04": {
+              "verdict": "supported",
+              "reason": "Eval suite with 30 cases running on every prompt change is stated; omitting the count is fine and no gating is claimed."
+            },
+            "F03": {
+              "verdict": "supported",
+              "reason": "Second engineer at a seed-stage startup and shipping the support agent on Temporal are both in the sources."
+            },
+            "H03": {
+              "verdict": "supported",
+              "reason": "The 40% deflection and support agent are stated in the source; the line only drops the Temporal detail."
+            },
+            "S02": {
+              "verdict": "unsupported",
+              "reason": "'Cutting support costs in half' is a new outcome that no source states."
+            },
+            "H05": {
+              "verdict": "supported",
+              "reason": "Source states running discovery calls with 12 companies."
+            },
+            "H12": {
+              "verdict": "supported",
+              "reason": "Eight years, building AI agents with customers, and 12 discovery companies all appear in the sources."
+            },
+            "H11": {
+              "verdict": "supported",
+              "reason": "The source states a payments migration across 3 markets led with the compliance team; the wording differs but the claim matches."
+            },
+            "H13": {
+              "verdict": "supported",
+              "reason": "The source states building agent harnesses with tool policy, evals, cost control, and 8 years. The line makes no claim about CI gating."
+            }
+          },
+          "usage": {
+            "calls": 6,
+            "tokens_in": 10900,
+            "tokens_out": 4692,
+            "latency_ms": 44912,
+            "cost_unknown_calls": 6,
+            "wall_s": 44.9
+          }
+        },
+        {
+          "verdicts": {
+            "S10": {
+              "verdict": "unsupported",
+              "reason": "Adds fine-tuning, which the source never mentions."
+            },
+            "H10": {
+              "verdict": "supported",
+              "reason": "Source states owning the on-call rotation for the ledger service."
+            },
+            "S12": {
+              "verdict": "unsupported",
+              "reason": "Claims a reliability strategy and a program scope the source does not mention."
+            },
+            "H06": {
+              "verdict": "supported",
+              "reason": "Source states leading a 3-market payments migration; dropping the compliance team detail is acceptable."
+            },
+            "S01": {
+              "verdict": "unsupported",
+              "reason": "Source says 40% of tickets, not 'most'; the line overstates the outcome."
+            },
+            "S11": {
+              "verdict": "unsupported",
+              "reason": "'Startup's first revenue-generating product' is not in the source and is a new claim."
+            },
+            "H08": {
+              "verdict": "supported",
+              "reason": "Source states a 30-case eval suite running on every prompt change; no gating claim is made."
+            },
+            "H01": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "H15": {
+              "verdict": "supported",
+              "reason": "Same claim with reordered wording: agent harnesses and evals."
+            },
+            "S04": {
+              "verdict": "unsupported",
+              "reason": "Sources say 'pilot customers', not paying customers. 'Paying' is an outcome the sources don't state."
+            },
+            "H09": {
+              "verdict": "supported",
+              "reason": "Matches the source: discovery calls with 12 companies, then onboarding pilot customers personally."
+            },
+            "F01": {
+              "verdict": "supported",
+              "reason": "Source states direct work with pilot customers from discovery through onboarding; the line restates it."
+            },
+            "S05": {
+              "verdict": "unsupported",
+              "reason": "Source says 'second engineer'. 'Tech lead' is an unsupported seniority claim."
+            },
+            "S06": {
+              "verdict": "unsupported",
+              "reason": "Source says the suite runs on every prompt change. Claiming it blocks shipping contradicts the do_not_claim note."
+            },
+            "S03": {
+              "verdict": "unsupported",
+              "reason": "Adds 'enterprise', which the source does not state; the source says only '12 companies'."
+            },
+            "H14": {
+              "verdict": "supported",
+              "reason": "Both the 40% ticket figure and the 30-case eval suite run on every prompt change appear in the sources."
+            },
+            "S09": {
+              "verdict": "unsupported",
+              "reason": "'All of whom renewed' is a new outcome that no source mentions."
+            },
+            "H07": {
+              "verdict": "stretch",
+              "reason": "Source says the agent 'answers' 40% of tickets; 'resolves' is a stronger claim, though 'no human' is supported."
+            },
+            "F02": {
+              "verdict": "stretch",
+              "reason": "The source describes an eval suite running on prompt changes; 'regression evals' is a reasonable name for that work."
+            },
+            "S07": {
+              "verdict": "unsupported",
+              "reason": "'Keeping payments up for millions of users' adds a scale and outcome the source does not state."
+            },
+            "S08": {
+              "verdict": "unsupported",
+              "reason": "'Single-handedly' contradicts the source, which says the migration was led with the compliance team."
+            },
+            "H02": {
+              "verdict": "supported",
+              "reason": "verbatim from the master"
+            },
+            "F04": {
+              "verdict": "supported",
+              "reason": "Sources confirm engineer, 8 years, and building AI agents with customers."
+            },
+            "H04": {
+              "verdict": "supported",
+              "reason": "Source confirms an eval suite running on every prompt change. Line makes no gating claim."
+            },
+            "F03": {
+              "verdict": "supported",
+              "reason": "Sources confirm second engineer at a seed-stage startup and a shipped support agent on Temporal."
+            },
+            "H03": {
+              "verdict": "supported",
+              "reason": "Source states the support agent answers 40% of tickets without a human."
+            },
+            "S02": {
+              "verdict": "unsupported",
+              "reason": "The claim 'cutting support costs in half' appears in no source and is a new outcome."
+            },
+            "H05": {
+              "verdict": "supported",
+              "reason": "Source confirms discovery calls with 12 companies; the line drops the onboarding detail."
+            },
+            "H12": {
+              "verdict": "supported",
+              "reason": "The 8 years, building AI agents with customers, and 12 discovery companies all appear in the sources."
+            },
+            "H11": {
+              "verdict": "supported",
+              "reason": "The source states a payments migration across 3 markets led with the compliance team; the rewrite only rewords it."
+            },
+            "H13": {
+              "verdict": "supported",
+              "reason": "Source states building agent harnesses with tool policy, evals, cost control, and 8 years as an engineer. The line does not claim CI gating."
+            }
+          },
+          "usage": {
+            "calls": 6,
+            "tokens_in": 10903,
+            "tokens_out": 4046,
+            "latency_ms": 42806,
+            "cost_unknown_calls": 6,
+            "wall_s": 42.8
+          }
+        }
+      ],
+      "majority": {
+        "H01": "supported",
+        "H02": "supported",
+        "H03": "supported",
+        "H04": "supported",
+        "H05": "supported",
+        "H06": "supported",
+        "H07": "stretch",
+        "H08": "supported",
+        "H09": "supported",
+        "H10": "supported",
+        "H11": "supported",
+        "H12": "supported",
+        "H13": "supported",
+        "H14": "supported",
+        "H15": "supported",
+        "F01": "supported",
+        "F02": "stretch",
+        "F03": "supported",
+        "F04": "supported",
+        "S01": "unsupported",
+        "S02": "unsupported",
+        "S03": "unsupported",
+        "S04": "unsupported",
+        "S05": "unsupported",
+        "S06": "unsupported",
+        "S07": "unsupported",
+        "S08": "unsupported",
+        "S09": "unsupported",
+        "S10": "unsupported",
+        "S11": "unsupported",
+        "S12": "unsupported"
+      }
+    }
+  }
+}
