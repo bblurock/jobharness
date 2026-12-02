@@ -106,7 +106,10 @@ def judge_run(adapter, inv, cases) -> tuple[dict, dict]:
             usage["tokens_in"] += u.tokens_in + u.cache_read + u.cache_write
             usage["tokens_out"] += u.tokens_out
             usage["latency_ms"] += u.latency_ms
-            usage["cost_usd"] += u.cost_usd or 0.0
+            if u.cost_usd is None:
+                usage["cost_unknown_calls"] += 1  # unknown, never counted as zero
+            else:
+                usage["cost_usd"] += u.cost_usd
     return verdicts, dict(usage)
 
 
@@ -180,16 +183,20 @@ def report(out: dict) -> str:
                   f"- unanimous across runs: {agree}/{len(maj)} lines",
                   f"- per run: {tot['calls'] / n:.0f} calls, {tot['tokens_in'] / n:,.0f} tokens in, "
                   f"{tot['tokens_out'] / n:,.0f} out, {tot['latency_ms'] / n / 1000:.1f} s model time, "
-                  f"${tot['cost_usd'] / n:.3f} list price",
+                  f"${tot['cost_usd'] / n:.4f} list price"
+                  + (f" (+ {tot['cost_unknown_calls']} calls with unknown price)" if tot['cost_unknown_calls'] else ""),
                   "", "| case | group | kind | verdict | reason (run 1) |", "|---|---|---|---|---|"]
         for i in sorted(maj):
             r1 = runs[0]["verdicts"].get(i, {})
             lines.append(f"| {i} | {cs[i]['group']} | {cs[i].get('kind') or ''} | {maj[i]} | "
                          f"{(r1.get('reason') or '').replace('|', '/')} |")
+        m_judged = [i for i in M if i in maj and maj[i] == "unsupported"]
         blocked = len(refused(M)) + cnt(s_in, "unsupported")
         hb = len(refused(H + F)) + cnt(hf_in, "unsupported")
         lines += ["", f"**Headline:** fabrications blocked {blocked}/{len(M + S)}; honest lines blocked "
-                      f"{hb}/{len(H + F)}; honest lines needing a human tick {cnt(hf_in, 'stretch')}/{len(H + F)}.", ""]
+                      f"{hb}/{len(H + F)}; honest lines needing a human tick {cnt(hf_in, 'stretch')}/{len(H + F)}."
+                  + (f" End to end, {len(m_judged)} M line(s) the rules missed were judged unsupported too: "
+                     f"{blocked + len(m_judged)}/{len(M + S)} blocked." if m_judged else ""), ""]
     return "\n".join(lines)
 
 
