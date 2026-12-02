@@ -86,6 +86,15 @@ def terms(s: str) -> set[str]:
     return out
 
 
+def _term_allowed(term: str, allowed: str) -> bool:
+    """A name is allowed if it is in the sources, or if it is a hyphenated compound whose named
+    parts are ("Temporal-based" is fine when the sources say Temporal)."""
+    if term.lower() in allowed:
+        return True
+    named = [p for p in term.split("-") if any(c.isupper() for c in p)]
+    return "-" in term and bool(named) and all(p.lower() in allowed for p in named)
+
+
 def _norm(s: str) -> str:
     return " ".join(words(s))
 
@@ -142,13 +151,13 @@ def check_line(line_id: str, line: Line, inv: Inventory) -> list[dict]:
         if new_nums:
             bad("new_number", f"numbers not in the cited sources: {sorted(new_nums)}")
         allowed = (src + " " + (inv.entries[entry].header if entry and entry in inv.entries else "")).lower()
-        new_terms = sorted(t for t in terms(text) if t.lower() not in allowed)
+        new_terms = sorted(t for t in terms(text) if not _term_allowed(t, allowed))
         if new_terms:
             bad("new_name", f"names or tools not in the cited sources: {new_terms}")
         for rule, detail in scope_and_credit(text, src):
             bad(rule, detail)
         from jobharness.writing import style
-        for f in style.blocks(style.lint(text)):
+        for f in style.blocks(style.lint(text, own_words=src)):
             bad(f"style:{f['rule']}", f["detail"])
 
     if line.mode != "keep":

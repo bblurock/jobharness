@@ -7,7 +7,7 @@ import pytest
 from jobharness.agents import tailor
 from jobharness.cv import factcheck, render
 from jobharness.cv.approve import ApprovalError, approve
-from jobharness.cv.spec import TailorSpec
+from jobharness.cv.spec import Line, TailorSpec
 from jobharness.harness.models.fake import FakeAdapter
 from jobharness.lifecycle import postings, stages
 from jobharness.registry import artifacts
@@ -215,3 +215,27 @@ def test_tailor_tools_cannot_reach_the_web(cvhome):
 def test_real_compile_of_demo_cv(inv):
     pdf = render.compile_pdf(render.render(inv, _spec(), "fde"))
     assert pdf[:4] == b"%PDF" and render.page_count(pdf) == 1
+
+
+def test_hyphenated_name_is_allowed_only_when_its_parts_are_sourced(inv):
+    ok = factcheck.check_line("lumenwise#1", _line("rewrite", ["m:lumenwise.1"],
+                              "Shipped a Temporal-based support agent that answers 40% of tickets."), inv)
+    bad = factcheck.check_line("lumenwise#1", _line("rewrite", ["m:lumenwise.1"],
+                               "Shipped a LangGraph-based support agent that answers 40% of tickets."), inv)
+    assert "new_name" not in _rules(ok) and "new_name" in _rules(bad)
+
+
+def test_banned_word_is_fine_when_the_source_already_uses_it(inv):
+    ok = factcheck.check_line("headline", _line("rewrite", ["m:headline.harness"],
+                              "Engineer · harnesses and evals for agents"), inv)
+    assert not [p for p in ok if p["rule"].startswith("style:")]
+
+
+def test_policy_catches_gates_merges(inv):
+    probs = factcheck.check_line("lumenwise#1", _line("rewrite", ["m:lumenwise.3"],
+                                 "Built an eval suite with 30 test cases that gates merges."), inv)
+    assert "policy:no_ci_gate" in _rules(probs)
+
+
+def _line(mode, sources, text):
+    return Line(mode=mode, sources=sources, text=text)

@@ -75,7 +75,9 @@ def echo_hits(text: str, sources: list[str], n: int = 5) -> list[str]:
     return hits
 
 
-def lint(text: str, *, echo_sources: list[str] | None = None, lex: dict | None = None) -> list[dict]:
+def lint(text: str, *, echo_sources: list[str] | None = None, lex: dict | None = None,
+         own_words: str = "") -> list[dict]:
+    """`own_words`: the owner's own source text. A banned word the owner already uses there is not flagged."""
     lex = lex or lexicon()
     out: list[dict] = []
 
@@ -90,7 +92,7 @@ def lint(text: str, *, echo_sources: list[str] | None = None, lex: dict | None =
 
     for w in lex.get("ban_words") or []:
         m = _word_re(w).search(masked)
-        if m:
+        if m and not _word_re(w).search(own_words):
             add("ai_vocabulary", "block", f"'{m.group(0)}' reads as machine-written; say it plainly")
     for p in lex.get("ban_phrases") or []:
         if re.search(rf"(?<!\w){re.escape(p.lower())}(?!\w)", low):
