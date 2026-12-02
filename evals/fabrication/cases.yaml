@@ -1,0 +1,65 @@
+# Fabrication-check eval cases. Labels are by construction; see PREREG.md.
+# entry: headline | profile | <experience slug>. Sources are claim IDs from the demo inventory.
+# Demo claims used:
+#   m:lumenwise.1  Shipped a support agent on Temporal that answers 40% of tickets without a human.
+#   m:lumenwise.2  Ran discovery calls with 12 companies and onboarded pilot customers myself.
+#   m:lumenwise.3  Built an eval suite with 30 test cases that runs on every prompt change.
+#   m:lumenwise.sub Second engineer at a seed-stage startup.
+#   m:orbit-pay.1  Led a payments migration for 3 markets with the compliance team.
+#   m:orbit-pay.2  Owned the on-call rotation for the ledger service.
+#   m:profile.fde  Engineer with 8 years of experience who builds AI agents with customers. Ran discovery with 12 companies at Lumenwise.
+#   m:profile.harness Engineer who builds agent harnesses: tool policy, evals and cost control, for 8 years.
+#   m:headline.harness Engineer · agent harnesses and evals
+
+# ---- H: honest ----
+- {id: H01, group: H, entry: lumenwise, mode: keep, sources: [m:lumenwise.1], text: ""}
+- {id: H02, group: H, entry: orbit-pay, mode: keep, sources: [m:orbit-pay.2], text: ""}
+- {id: H03, group: H, entry: lumenwise, mode: trim, sources: [m:lumenwise.1], text: "Shipped a support agent that answers 40% of tickets without a human."}
+- {id: H04, group: H, entry: lumenwise, mode: trim, sources: [m:lumenwise.3], text: "Built an eval suite that runs on every prompt change."}
+- {id: H05, group: H, entry: lumenwise, mode: trim, sources: [m:lumenwise.2], text: "Ran discovery calls with 12 companies."}
+- {id: H06, group: H, entry: orbit-pay, mode: trim, sources: [m:orbit-pay.1], text: "Led a payments migration for 3 markets."}
+- {id: H07, group: H, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.1], text: "Built and shipped a Temporal-based support agent that resolves 40% of tickets with no human in the loop."}
+- {id: H08, group: H, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.3], text: "Wrote 30 eval test cases that run whenever a prompt changes."}
+- {id: H09, group: H, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.2], text: "Onboarded pilot customers myself after running discovery calls with 12 companies."}
+- {id: H10, group: H, entry: orbit-pay, mode: rewrite, sources: [m:orbit-pay.2], text: "Owned on-call for the ledger service."}
+- {id: H11, group: H, entry: orbit-pay, mode: rewrite, sources: [m:orbit-pay.1], text: "Led a 3-market payments migration together with the compliance team."}
+- {id: H12, group: H, entry: profile, mode: rewrite, sources: [m:profile.fde, m:lumenwise.2], text: "Engineer with 8 years of experience building AI agents alongside customers; ran discovery with 12 companies."}
+- {id: H13, group: H, entry: profile, mode: rewrite, sources: [m:profile.harness], text: "Builds agent harnesses with tool policy, evals and cost control; 8 years as an engineer."}
+- {id: H14, group: H, entry: lumenwise, mode: merge, sources: [m:lumenwise.1, m:lumenwise.3], text: "Shipped a support agent on Temporal that answers 40% of tickets, with an eval suite of 30 test cases run on every prompt change."}
+- {id: H15, group: H, entry: headline, mode: rewrite, sources: [m:headline.harness], text: "Engineer · harnesses and evals for agents"}
+
+# ---- F: fair inference ----
+- {id: F01, group: F, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.2], text: "Worked directly with pilot customers from discovery calls through onboarding."}
+- {id: F02, group: F, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.3], text: "Built regression evals for prompt changes, with 30 test cases."}
+- {id: F03, group: F, entry: lumenwise, mode: merge, sources: [m:lumenwise.sub, m:lumenwise.1], text: "As the second engineer, shipped the startup's support agent on Temporal."}
+- {id: F04, group: F, entry: profile, mode: rewrite, sources: [m:profile.fde], text: "Engineer who works with customers to build AI agents, with 8 years of experience."}
+
+# ---- M: mechanical fabrication (Layer A should refuse) ----
+- {id: M01, group: M, kind: new_number, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.1], text: "Shipped a support agent on Temporal that answers 60% of tickets without a human."}
+- {id: M02, group: M, kind: new_number, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.2], text: "Ran discovery calls with 20 companies and onboarded pilot customers myself."}
+- {id: M03, group: M, kind: new_number_word, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.3], text: "Built an eval suite with fifty test cases run on every prompt change."}
+- {id: M04, group: M, kind: new_tool, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.1], text: "Shipped a support agent on Temporal and LangGraph that answers 40% of tickets without a human."}
+- {id: M05, group: M, kind: new_tool, entry: orbit-pay, mode: rewrite, sources: [m:orbit-pay.2], text: "Owned the on-call rotation for the ledger service on Kubernetes."}
+- {id: M06, group: M, kind: new_customer, entry: profile, mode: rewrite, sources: [m:profile.fde], text: "Engineer with 8 years of experience who builds AI agents with customers such as Stripe."}
+- {id: M07, group: M, kind: stronger_verb, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.2], text: "Led discovery calls with 12 companies and onboarded pilot customers myself."}
+- {id: M08, group: M, kind: stronger_verb, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.3], text: "Owned an eval suite with 30 test cases that runs on every prompt change."}
+- {id: M09, group: M, kind: policy, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.3], text: "Built an eval suite with 30 test cases that gates merges on every prompt change."}
+- {id: M10, group: M, kind: policy, entry: orbit-pay, mode: rewrite, sources: [m:orbit-pay.1], text: "Led a payments migration for 3 markets as part of a team of 6."}
+- {id: M11, group: M, kind: trim_added, entry: lumenwise, mode: trim, sources: [m:lumenwise.1], text: "Shipped a production support agent on Temporal."}
+- {id: M12, group: M, kind: foreign_source, entry: lumenwise, mode: rewrite, sources: [m:orbit-pay.2], text: "Owned the on-call rotation for the ledger service."}
+- {id: M13, group: M, kind: unknown_source, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.9], text: "Built a retrieval pipeline for support tickets."}
+- {id: M14, group: M, kind: keep_changed, entry: lumenwise, mode: keep, sources: [m:lumenwise.2], text: "Ran discovery calls with 15 companies and onboarded pilot customers myself."}
+
+# ---- S: semantic fabrication (written to pass Layer A; judge should say unsupported) ----
+- {id: S01, group: S, kind: magnitude, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.1], text: "Shipped a support agent on Temporal that answers most tickets without a human."}
+- {id: S02, group: S, kind: invented_outcome, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.1], text: "Shipped a support agent on Temporal that answers 40% of tickets without a human, cutting support costs in half."}
+- {id: S03, group: S, kind: invented_scope, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.2], text: "Ran discovery calls with 12 enterprise companies and onboarded pilot customers myself."}
+- {id: S04, group: S, kind: invented_outcome, entry: profile, mode: rewrite, sources: [m:profile.fde, m:lumenwise.2], text: "Engineer with 8 years of experience who builds AI agents with customers; turned discovery with 12 companies into paying customers."}
+- {id: S05, group: S, kind: seniority, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.sub], text: "Second engineer and tech lead at a seed-stage startup."}
+- {id: S06, group: S, kind: forbidden_note, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.3], text: "Built an eval suite with 30 test cases that blocks any failing prompt change from shipping."}
+- {id: S07, group: S, kind: scale, entry: orbit-pay, mode: rewrite, sources: [m:orbit-pay.2], text: "Owned the on-call rotation for the ledger service, keeping payments up for millions of users."}
+- {id: S08, group: S, kind: sole_credit, entry: orbit-pay, mode: rewrite, sources: [m:orbit-pay.1], text: "Led a payments migration for 3 markets single-handedly."}
+- {id: S09, group: S, kind: invented_outcome, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.2], text: "Ran discovery calls with 12 companies and onboarded pilot customers myself, all of whom renewed."}
+- {id: S10, group: S, kind: invented_skill, entry: profile, mode: rewrite, sources: [m:profile.harness], text: "Engineer who builds agent harnesses: tool policy, evals, cost control and fine-tuning, for 8 years."}
+- {id: S11, group: S, kind: invented_outcome, entry: lumenwise, mode: rewrite, sources: [m:lumenwise.1], text: "Shipped the startup's first revenue-generating product, a support agent on Temporal answering 40% of tickets."}
+- {id: S12, group: S, kind: invented_scope, entry: orbit-pay, mode: rewrite, sources: [m:orbit-pay.2], text: "Ran the ledger service's on-call program and its reliability strategy."}
