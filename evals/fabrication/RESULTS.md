@@ -60,6 +60,30 @@ not zero.
 On these cases Haiku matched Opus on every gate for about 1/20 of the cost. The harness default for the
 `judge` role is unchanged; switching is `jh model set judge <provider> claude-haiku-5-5`.
 
+## Found after v2: conflicting sources get through
+
+A real demo tailoring run, after the eval, produced a line that passed every check:
+
+> Ran discovery calls with 12 companies and onboarded 4 pilot customers myself.
+
+**The sources disagree.**
+- The master CV says the pilot customers were onboarded "myself".
+- The confirmed-facts file says the 4 pilot customers were "onboarded by Alex".
+
+The agent merged the two into the stronger claim.
+
+**What happened at each check.**
+- Layer A passes it, because every number and name is in the sources.
+- Both judges marked it `supported` in all 6 calls (Opus ×3, Haiku ×3). They even quoted "onboarded by Alex" in
+  their reasons.
+
+**Why it got through.** The judge checks that each part of a line appears in some source. It does not check
+whether the sources contradict each other. None of the 45 cases covered conflicting sources.
+
+**Next step.** Add a pre-registered group of conflicting-source cases first, then change the judge
+instructions or the inventory (for example, a confirmed fact overrides the master line it contradicts) and
+measure.
+
 ## Limits
 
 - **Small, synthetic set.** There are 45 lines about one fictional candidate, labelled by construction.
